@@ -1,0 +1,2105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>校园快递驿站 · 取快递科技可视化系统（全同步增强版 · C++）</title>
+<style>
+    :root{
+        --bg:#050814;
+        --panel:#0c1326;
+        --panel2:#111a33;
+        --line:#1e335c;
+        --cyan:#22d3ee;
+        --blue:#3b82f6;
+        --purple:#a855f7;
+        --amber:#f59e0b;
+        --red:#ef4444;
+        --green:#10b981;
+        --text:#e2e8f0;
+        --sub:#8aa0c0;
+        --code:#040914;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{
+        font-family:'JetBrains Mono','Microsoft YaHei',monospace;
+        background:
+          radial-gradient(circle at 12% 8%, rgba(34,211,238,.12), transparent 34%),
+          radial-gradient(circle at 88% 12%, rgba(168,85,247,.12), transparent 34%),
+          var(--bg);
+        color:var(--text);
+        padding:12px;
+    }
+    .app{
+        max-width:1560px;
+        margin:0 auto;
+        background:rgba(10,17,34,.92);
+        border:1.5px solid var(--line);
+        border-radius:12px;
+        box-shadow:0 0 32px rgba(34,211,238,.12);
+        overflow:hidden;
+    }
+    .topbar{
+        background:linear-gradient(90deg,#0b1730,#102447);
+        border-bottom:1px solid var(--line);
+        padding:14px 20px;
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        flex-wrap:wrap;
+        gap:10px;
+    }
+    .topbar h1{
+        font-size:19px;
+        background:linear-gradient(90deg,var(--cyan),var(--purple));
+        -webkit-background-clip:text;
+        background-clip:text;
+        color:transparent;
+    }
+    .topbar p{font-size:12px;color:var(--sub);margin-top:4px;}
+    .badge{
+        font-size:12px;color:var(--cyan);border:1px solid var(--cyan);
+        border-radius:999px;padding:4px 12px;background:rgba(34,211,238,.08);
+    }
+    .flow{
+        display:flex;flex-wrap:wrap;gap:6px;padding:9px 20px;
+        background:#0a1224;border-bottom:1px solid var(--line);
+    }
+    .flow span{
+        font-size:11.5px;color:var(--cyan);border:1px solid var(--line);
+        border-radius:999px;padding:4px 10px;background:var(--panel);
+    }
+    .tabs{
+        display:flex;flex-wrap:wrap;gap:7px;padding:9px 20px;
+        background:#0b1428;border-bottom:1px solid var(--line);
+    }
+    .tab{
+        border:1px solid var(--line);background:var(--panel);color:var(--sub);
+        padding:7px 13px;border-radius:8px;font-weight:700;font-size:12.5px;
+        cursor:pointer;font-family:inherit;
+    }
+    .tab.active{
+        background:linear-gradient(135deg,rgba(34,211,238,.22),rgba(168,85,247,.22));
+        border-color:var(--cyan);color:#fff;
+    }
+    .split{
+        display:grid;
+        grid-template-columns:1fr 1.15fr;
+        gap:14px;
+        padding:12px 20px 20px;
+        align-items:start;
+    }
+    @media(max-width:1120px){.split{grid-template-columns:1fr;}}
+    .card{
+        background:linear-gradient(180deg,var(--panel),var(--panel2));
+        border:1px solid var(--line);
+        border-radius:10px;
+        margin-bottom:12px;
+        overflow:hidden;
+    }
+    .card-head{
+        background:#0a1327;border-bottom:1px solid var(--line);
+        padding:8px 12px;font-size:13px;font-weight:700;color:var(--cyan);
+        display:flex;justify-content:space-between;align-items:center;
+    }
+    .card-body{padding:12px;}
+    .toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px;}
+    input,select{
+        background:#081022;color:var(--text);border:1px solid var(--line);
+        border-radius:6px;padding:6px 8px;font-size:12px;font-family:inherit;outline:none;
+    }
+    .btn{
+        border:none;border-radius:6px;padding:6px 11px;font-size:12px;font-weight:700;
+        cursor:pointer;background:linear-gradient(135deg,#0891b2,#2563eb);color:#fff;font-family:inherit;
+    }
+    .btn.dark{background:#334155;}
+    .btn.light{background:#1b2944;color:var(--text);border:1px solid var(--line);}
+    .btn.ext{background:linear-gradient(135deg,#7c3aed,#a855f7);}
+    .playbar{
+        display:flex;flex-wrap:wrap;gap:6px;align-items:center;
+        margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);
+    }
+    .speed{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sub);}
+    .speed input{width:90px;padding:0;}
+    .stage{
+        background:#040913;border:1px solid var(--line);border-radius:8px;
+        min-height:270px;padding:12px;display:flex;align-items:center;justify-content:center;
+        overflow-x:auto;
+    }
+    .stage.sort-stage{align-items:flex-end;gap:10px;}
+    .meters{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px;}
+    .meter{flex:1;min-width:95px;background:#081022;border:1px solid var(--line);border-radius:6px;padding:6px 8px;}
+    .meter .k{font-size:10.5px;color:var(--sub);}
+    .meter .v{font-size:12px;font-weight:700;color:var(--cyan);margin-top:2px;}
+    .complex{
+        margin-top:8px;background:rgba(16,185,129,.08);border-left:4px solid var(--green);
+        padding:8px 11px;border-radius:6px;font-size:12px;color:#a7f3d0;line-height:1.55;
+    }
+    .cell-row{display:flex;gap:9px;flex-wrap:wrap;padding:10px 0 18px;}
+    .cell{
+        width:72px;height:56px;border-radius:7px;border:2px solid var(--cyan);
+        background:rgba(34,211,238,.08);display:flex;flex-direction:column;
+        align-items:center;justify-content:center;font-weight:700;color:#e0f2fe;
+        position:relative;font-size:12px;
+    }
+    .cell .sub{font-size:10px;color:var(--sub);font-weight:400;margin-top:2px;}
+    .cell .idx{position:absolute;bottom:-16px;font-size:10.5px;color:var(--sub);font-weight:400;}
+    .cell.compare{background:rgba(245,158,11,.22);border-color:var(--amber);color:#fde68a;}
+    .cell.swap{background:rgba(239,68,68,.24);border-color:var(--red);color:#fecaca;}
+    .cell.found{background:rgba(16,185,129,.24);border-color:var(--green);color:#a7f3d0;}
+    .cell.empty{border-style:dashed;border-color:#334155;background:#081022;color:#64748b;}
+    .cell.dim{opacity:.25;}
+    .ll-node{
+        display:flex;align-items:center;height:40px;padding:0 8px;
+        border:2px solid var(--purple);background:rgba(168,85,247,.14);
+        border-radius:7px;font-weight:700;color:#e9d5ff;font-size:12px;
+    }
+    .ll-node.compare{background:rgba(245,158,11,.22);border-color:var(--amber);}
+    .ll-node.swap{background:rgba(239,68,68,.24);border-color:var(--red);}
+    .ll-node.found{background:rgba(16,185,129,.24);border-color:var(--green);}
+    .arrow{color:var(--purple);font-weight:bold;margin:0 6px;}
+    .bar-item{width:44px;display:flex;flex-direction:column;align-items:center;gap:4px;}
+    .bar-val{font-size:11.5px;font-weight:700;color:var(--cyan);}
+    .bar-rect{
+        width:100%;border-radius:5px 5px 0 0;
+        background:linear-gradient(180deg,#38bdf8,#1d4ed8);transition:.2s;
+    }
+    .bar-rect.compare{background:linear-gradient(180deg,#fbbf24,#d97706);}
+    .bar-rect.swap{background:linear-gradient(180deg,#f87171,#dc2626);}
+    .bar-rect.sorted{background:linear-gradient(180deg,#34d399,#059669);}
+    .code-box{
+        background:var(--code);color:#d8f3ef;border-radius:8px;padding:8px 0;
+        font-family:Consolas,Monaco,monospace;font-size:11.5px;line-height:1.62;
+        border:1px solid #173457;max-height:330px;overflow-y:auto;overflow-x:hidden;
+    }
+    .code-line{
+        padding:2px 12px;white-space:pre-wrap;word-break:break-word;
+        border-left:3px solid transparent;
+    }
+    .code-line.hl{background:rgba(34,211,238,.24);border-left-color:var(--cyan);color:#fff;}
+    .code-line .ln{display:inline-block;width:22px;color:#4f6b8a;user-select:none;}
+    .prompt-box{
+        background:rgba(245,158,11,.08);border-left:4px solid var(--amber);
+        padding:9px 11px;border-radius:6px;font-size:11.8px;color:#fde68a;
+        line-height:1.6;margin-bottom:8px;
+    }
+    table{width:100%;border-collapse:collapse;font-size:11.8px;}
+    th,td{border:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top;}
+    th{background:#081022;color:var(--cyan);}
+    .scene-tip{font-size:12px;color:var(--sub);line-height:1.7;}
+</style>
+</head>
+<body>
+<div class="app">
+    <div class="topbar">
+        <div>
+            <h1>校园快递驿站 · 取快递科技可视化系统（全同步增强版 · C++）</h1>
+            <p>尾插/双链/环检测 · Huffman/AVL · BFS/Prim/Kruskal · 哈希桶/线性探测/ASL · 包裹排序应用 · 左右子树递归全同步</p>
+        </div>
+        <div class="badge">● FULL SYNC</div>
+    </div>
+    <div class="flow">
+        <span>① 包裹到站</span>
+        <span>② 货架上架(顺序表)</span>
+        <span>③ 取件码分类(二叉树)</span>
+        <span>④ 排队叫号(链表)</span>
+        <span>⑤ 取件码定位(查找)</span>
+        <span>⑥ 配送路线(图)</span>
+        <span>⑦ 高峰排序(排序)</span>
+    </div>
+    <div class="tabs">
+        <button class="tab active" onclick="switchTopic('seq')">01 货架格口上架</button>
+        <button class="tab" onclick="switchTopic('linked')">02 取件排队叫号</button>
+        <button class="tab" onclick="switchTopic('tree')">03 区域分类编码</button>
+        <button class="tab" onclick="switchTopic('graph')">04 配送路线规划</button>
+        <button class="tab" onclick="switchTopic('search')">05 取件码定位</button>
+        <button class="tab" onclick="switchTopic('sort')">06 高峰包裹排序</button>
+    </div>
+    <div class="split">
+        <div>
+            <div class="card">
+                <div class="card-head">
+                    <span id="secTitle">01 货架格口上架（顺序表）</span>
+                    <span id="stepBadge" style="font-size:11px;color:var(--sub);">STEP 0/0</span>
+                </div>
+                <div class="card-body">
+                    <div class="toolbar" id="toolbar"></div>
+                    <div class="stage" id="stage"></div>
+                    <div class="meters" id="meters"></div>
+                    <div class="complex" id="complexBox">复杂度提示</div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-head">取快递业务状态</div>
+                <div class="card-body scene-tip" id="sceneTip">点击按钮演示取快递流程。</div>
+            </div>
+        </div>
+        <div>
+            <div class="card">
+                <div class="card-head">伪代码同步（C++ · 每一步高亮 · 自动换行）</div>
+                <div class="card-body"><div class="code-box" id="pseudoBox"></div></div>
+            </div>
+            <div class="card">
+                <div class="card-head">算法实现（C++ · 每步注释 · 自动换行）</div>
+                <div class="card-body"><div class="code-box" id="cppBox"></div></div>
+            </div>
+            <div class="card">
+                <div class="card-head">AI 提示词与修改记录</div>
+                <div class="card-body">
+                    <div class="prompt-box" id="aiPrompt"></div>
+                    <table>
+                        <thead><tr><th>环节</th><th>AI 输出摘要</th><th>人工修改与注释</th></tr></thead>
+                        <tbody id="aiTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+let currentTopic='seq', frames=[], frameIdx=0, timer=null, defaultArr=[64,34,25,12,22,11,90];
+let currentPseudo=[], currentCpp=[];
+
+function stopPlay(){
+    if(timer){clearInterval(timer);timer=null;}
+    const b=document.getElementById('btnPlay');
+    if(b){b.innerText='▶ 播放';}
+}
+function getDelay(){
+    const s=document.getElementById('speedSlider');
+    const v=s?parseInt(s.value):5;
+    const l=document.getElementById('speedVal');
+    if(l){l.innerText=v;}
+    return Math.max(110,960-v*85);
+}
+function togglePlay(){
+    const b=document.getElementById('btnPlay');
+    if(timer){stopPlay();return;}
+    if(frameIdx>=frames.length-1){frameIdx=0;}
+    b.innerText='⏸ 暂停';
+    timer=setInterval(()=>{
+        if(frameIdx<frames.length-1){frameIdx++;renderCurrent();}
+        else{stopPlay();}
+    },getDelay());
+}
+function stepNext(){
+    stopPlay();
+    if(frameIdx<frames.length-1){frameIdx++;renderCurrent();}
+}
+function resetCurrent(){
+    stopPlay();
+    if(currentTopic==='seq'){seqReset();}
+    else if(currentTopic==='linked'){llReset();}
+    else if(currentTopic==='tree'){buildTree();}
+    else if(currentTopic==='graph'){graphReset();}
+    else if(currentTopic==='search'){searchReset();}
+    else{generateSortFrames();frameIdx=0;renderCurrent();}
+}
+function playCtrl(){
+    return `
+        <div class="playbar">
+            <button class="btn" id="btnPlay" onclick="togglePlay()">▶ 播放</button>
+            <button class="btn dark" onclick="stepNext()">单步</button>
+            <button class="btn light" onclick="resetCurrent()">重置</button>
+            <div class="speed">速度<input type="range" id="speedSlider" min="1" max="10" value="5" oninput="getDelay()"><span id="speedVal">5</span></div>
+        </div>
+    `;
+}
+function switchTopic(t){
+    stopPlay();
+    currentTopic=t;
+    const order=['seq','linked','tree','graph','search','sort'];
+    document.querySelectorAll('.tab').forEach((b,i)=>b.classList.toggle('active',order[i]===t));
+    if(t==='seq'){initSeqUI();}
+    else if(t==='linked'){initLinkedUI();}
+    else if(t==='tree'){initTreeUI();}
+    else if(t==='graph'){initGraphUI();}
+    else if(t==='search'){initSearchUI();}
+    else{initSortUI();}
+}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function renderCodeSync(pseudo,cpp,hlP=-1,hlC=-1){
+    currentPseudo=pseudo;
+    currentCpp=cpp;
+    document.getElementById('pseudoBox').innerHTML=pseudo.map((l,i)=>{
+        const no=i+1;
+        return `<div class="code-line ${no===hlP?'hl':''}"><span class="ln"></span>${esc(l)}</div>`;
+    }).join('');
+    document.getElementById('cppBox').innerHTML=cpp.map((l,i)=>{
+        const no=i+1;
+        return `<div class="code-line ${no===hlC?'hl':''}"><span class="ln">${no}</span>${esc(l)}</div>`;
+    }).join('');
+}
+function applyMeta(m){
+    document.getElementById('aiPrompt').innerText='Prompt: '+m.prompt;
+    document.getElementById('aiTableBody').innerHTML=m.rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+    document.getElementById('complexBox').innerHTML='<b>复杂度提示：</b>'+m.complexity;
+    document.getElementById('sceneTip').innerHTML=m.tip;
+    renderCodeSync(m.pseudo,m.cpp,-1,-1);
+}
+function setMeters(items){
+    document.getElementById('meters').innerHTML=items.map(it=>`<div class="meter"><div class="k">${it[0]}</div><div class="v">${it[1]}</div></div>`).join('');
+}
+function setSide(html){
+    document.getElementById('sceneTip').innerHTML=html;
+}
+
+/* 完整元数据：每个按钮独立代码与注释 */
+const codeBank={
+    seq:{
+        insert:{
+            prompt:'请用 C++ 实现顺序表货架格口上架（取件码插入、满架扩容、元素后移、return true），无空行、规范括号、每步中文注释，输出动画帧并同步高亮源码。',
+            rows:[['货架扩容','capacity*=2 迁移','注释均摊 O(1)'],['上架后移','逐格后移','每格独立帧'],['return','return true','高亮返回']],
+            complexity:'上架 O(n)，扩容均摊 O(1)，查找 O(n)。',
+            tip:'货架上架：检查满架→扩容→包裹后移→写入取件码→length++→return true。',
+            pseudo:[
+                '// 操作：货架上架取件码',
+                'bool insert(int idx, int code){',
+                '    if (length >= capacity){',
+                '        expand(); // 操作：满架翻倍扩容',
+                '    }',
+                '    for (int i = length; i > idx; i--){',
+                '        data[i] = data[i - 1]; // 操作：包裹后移腾位',
+                '    }',
+                '    data[idx] = code; // 操作：写入新取件码',
+                '    length++; // 操作：长度加一',
+                '    return true; // 操作：返回上架成功',
+                '}'
+            ],
+            cpp:[
+                '// 操作：货架扩容',
+                'void expand(){',
+                '    capacity *= 2; // 操作：容量翻倍',
+                '    int* nd = new int[capacity]; // 操作：申请新货架',
+                '    for (int i = 0; i < length; i++){',
+                '        nd[i] = data[i]; // 操作：逐个迁移包裹',
+                '    }',
+                '    delete[] data; // 操作：释放旧货架',
+                '    data = nd; // 操作：指向新货架',
+                '}',
+                '// 操作：货架上架',
+                'bool insert(int idx, int code){',
+                '    if (length >= capacity){',
+                '        expand(); // 操作：满架先扩容',
+                '    }',
+                '    for (int i = length; i > idx; i--){',
+                '        data[i] = data[i - 1]; // 操作：包裹后移',
+                '    }',
+                '    data[idx] = code; // 操作：写入取件码',
+                '    length++; // 操作：更新长度',
+                '    return true; // 操作：返回成功',
+                '}'
+            ]
+        },
+        find:{
+            prompt:'请用 C++ 实现顺序表按取件码查找格口（顺序比较、命中 return i、未找到 return -1），无空行、括号规范、每步注释并同步高亮。',
+            rows:[['逐格比对','for 遍历','高亮比较行'],['命中返回','return i','高亮返回'],['未找到','return -1','高亮 return -1']],
+            complexity:'查找 O(n)，空间 O(1)。',
+            tip:'按取件码逐格比对货架，命中返回格口下标，否则返回 -1。',
+            pseudo:[
+                '// 操作：按取件码查找格口',
+                'int find(int code){',
+                '    for (int i = 0; i < length; i++){',
+                '        if (data[i] == code){',
+                '            return i; // 操作：命中返回格口下标',
+                '        }',
+                '    }',
+                '    return -1; // 操作：未找到返回 -1',
+                '}'
+            ],
+            cpp:[
+                '// 操作：按取件码查找格口',
+                'int find(int code){',
+                '    for (int i = 0; i < length; i++){',
+                '        if (data[i] == code){',
+                '            return i; // 操作：找到返回下标',
+                '        }',
+                '    }',
+                '    return -1; // 操作：未找到返回 -1',
+                '}'
+            ]
+        }
+    },
+    linked:{
+        insertTail:{
+            prompt:'请用 C++ 实现链表尾插（普通包裹排到队尾：从队首遍历到尾节点、尾节点 next 指向新节点），无空行、规范括号、每步注释并同步高亮。',
+            rows:[['遍历到尾','while 后移','每访问一节点一帧'],['尾插连接','tail->next=node','高亮尾指针连接']],
+            complexity:'尾插 O(n)，头插 O(1)，空间 O(1)。',
+            tip:'普通取件排尾：从队首遍历到尾节点，再将尾节点 next 指向新包裹节点。',
+            pseudo:[
+                '// 操作：普通取件尾插排到队尾',
+                'void insertTail(int code){',
+                '    ListNode* node = new ListNode(code); // 操作：新建包裹节点',
+                '    if (head->next == nullptr){',
+                '        head->next = node; // 操作：空队列直接插队首',
+                '        return;',
+                '    }',
+                '    ListNode* tail = head->next;',
+                '    while (tail->next != nullptr){',
+                '        tail = tail->next; // 操作：遍历到尾节点',
+                '    }',
+                '    tail->next = node; // 操作：尾节点指向新节点',
+                '}'
+            ],
+            cpp:[
+                '// 操作：尾插普通取件包裹',
+                'void insertTail(int code){',
+                '    ListNode* node = new ListNode(code); // 操作：创建节点',
+                '    if (head->next == nullptr){',
+                '        head->next = node; // 操作：空队直接插',
+                '        return;',
+                '    }',
+                '    ListNode* tail = head->next;',
+                '    while (tail->next != nullptr){',
+                '        tail = tail->next; // 操作：后移到尾',
+                '    }',
+                '    tail->next = node; // 操作：尾节点连接新节点',
+                '}'
+            ]
+        },
+        insertHead:{
+            prompt:'请用 C++ 实现链表加急头插（新节点指向原首元、head->next 指向新节点），无空行、括号规范、每步注释。',
+            rows:[['新建节点','new ListNode','注释'],['头插连接','node->next / head->next','高亮指针']],
+            complexity:'头插 O(1)，空间 O(1)。',
+            tip:'加急件头插：新节点直接插到队首，优先取件。',
+            pseudo:[
+                '// 操作：加急取件头插队首',
+                'void insertHead(int code){',
+                '    ListNode* node = new ListNode(code); // 操作：新建节点',
+                '    node->next = head->next; // 操作：新节点指向原首元',
+                '    head->next = node; // 操作：头节点指向新节点',
+                '}'
+            ],
+            cpp:[
+                '// 操作：加急头插',
+                'void insertHead(int code){',
+                '    ListNode* node = new ListNode(code);',
+                '    node->next = head->next;',
+                '    head->next = node;',
+                '}'
+            ]
+        },
+        remove:{
+            prompt:'请用 C++ 实现按取件码删除队列节点（遍历查找、断链重连、delete、return true/false），无空行、每步注释。',
+            rows:[['查找前驱','while 后移','高亮'],['断链重连','prev->next=del->next','高亮'],['返回结果','return true/false','高亮']],
+            complexity:'删除 O(n)，空间 O(1)。',
+            tip:'取走删除：查找到包裹前驱→断链重连→释放节点→返回成功/失败。',
+            pseudo:[
+                '// 操作：按取件码取走删除节点',
+                'bool remove(int code){',
+                '    ListNode* prev = head;',
+                '    while (prev->next != nullptr && prev->next->val != code){',
+                '        prev = prev->next; // 操作：后移查找',
+                '    }',
+                '    if (prev->next == nullptr){',
+                '        return false; // 操作：未找到返回 false',
+                '    }',
+                '    ListNode* del = prev->next; // 操作：定位待删节点',
+                '    prev->next = del->next; // 操作：断链重连',
+                '    delete del; // 操作：释放节点',
+                '    return true; // 操作：删除成功返回 true',
+                '}'
+            ],
+            cpp:[
+                '// 操作：删除取走节点',
+                'bool remove(int code){',
+                '    ListNode* prev = head;',
+                '    while (prev->next != nullptr && prev->next->val != code){',
+                '        prev = prev->next; // 操作：后移查找',
+                '    }',
+                '    if (prev->next == nullptr){',
+                '        return false; // 操作：未找到',
+                '    }',
+                '    ListNode* del = prev->next; // 操作：定位节点',
+                '    prev->next = del->next; // 操作：断链重连',
+                '    delete del; // 操作：释放节点',
+                '    return true; // 操作：返回成功',
+                '}'
+            ]
+        },
+        reverse:{
+            prompt:'请用 C++ 实现取件队列原地反转（prev/cur/nxt 三指针，保存后继防断链、反向连接、指针后移），无空行、每步注释。',
+            rows:[['初始化','prev=nullptr','注释'],['保存后继','nxt=cur->next','高亮'],['反向连接','cur->next=prev','高亮'],['指针后移','prev/cur','高亮']],
+            complexity:'反转 O(n)，空间 O(1)。',
+            tip:'整队反转：三指针逐个节点断链重连。',
+            pseudo:[
+                '// 操作：取件队列原地反转',
+                'void reverse(){',
+                '    ListNode* prev = nullptr; // 操作：前驱置空',
+                '    ListNode* cur = head->next; // 操作：cur 指向首元',
+                '    while (cur != nullptr){',
+                '        ListNode* nxt = cur->next; // 操作：先存后继防断链',
+                '        cur->next = prev; // 操作：当前节点反向连接',
+                '        prev = cur; // 操作：prev 后移',
+                '        cur = nxt; // 操作：cur 后移',
+                '    }',
+                '    head->next = prev; // 操作：头节点指向新首元',
+                '}'
+            ],
+            cpp:[
+                '// 操作：队列反转',
+                'void reverse(){',
+                '    ListNode* prev = nullptr;',
+                '    ListNode* cur = head->next;',
+                '    while (cur != nullptr){',
+                '        ListNode* nxt = cur->next; // 操作：存后继',
+                '        cur->next = prev; // 操作：反向',
+                '        prev = cur;',
+                '        cur = nxt;',
+                '    }',
+                '    head->next = prev;',
+                '}'
+            ]
+        },
+        cycle:{
+            prompt:'请用 C++ 实现 Floyd 环检测（慢指针 1 步、快指针 2 步、相遇判环 return true/false），无空行、每步注释。',
+            rows:[['快慢指针','slow/fast 后移','高亮'],['相遇判环','slow==fast','返回 true'],['无环','fast 到 null','返回 false']],
+            complexity:'环检测 O(n)，空间 O(1)。',
+            tip:'异常循环叫号：快慢指针相遇说明队列有环。',
+            pseudo:[
+                '// 操作：Floyd 快慢指针检测异常循环',
+                'bool hasCycle(ListNode* head){',
+                '    ListNode* slow = head;',
+                '    ListNode* fast = head;',
+                '    while (fast != nullptr && fast->next != nullptr){',
+                '        slow = slow->next; // 操作：慢指针走 1 步',
+                '        fast = fast->next->next; // 操作：快指针走 2 步',
+                '        if (slow == fast){',
+                '            return true; // 操作：相遇说明有环',
+                '        }',
+                '    }',
+                '    return false; // 操作：无环返回 false',
+                '}'
+            ],
+            cpp:[
+                '// 操作：环检测',
+                'bool hasCycle(ListNode* head){',
+                '    ListNode* slow = head;',
+                '    ListNode* fast = head;',
+                '    while (fast != nullptr && fast->next != nullptr){',
+                '        slow = slow->next; // 操作：慢 1 步',
+                '        fast = fast->next->next; // 操作：快 2 步',
+                '        if (slow == fast){',
+                '            return true; // 操作：有环',
+                '        }',
+                '    }',
+                '    return false; // 操作：无环',
+                '}'
+            ]
+        }
+    },
+    tree:{
+        preOrder:{
+            prompt:'请用 C++ 实现二叉树先序遍历（先访问根、递归左分区、递归右分区，空节点 return），无空行、括号规范、每步注释并同步高亮左右子树递归。',
+            rows:[['访问根','res.push_back','高亮'],['递归左子树','preOrder(root->left)','高亮'],['递归右子树','preOrder(root->right)','高亮']],
+            complexity:'遍历 O(n)，空间 O(h)。',
+            tip:'快递分区树先序遍历：访问当前分区 → 递归左分区 → 递归右分区，确保左右子树都访问。',
+            pseudo:[
+                '// 操作：先序遍历快递分区树',
+                'void preOrder(TreeNode* root, vector<string>& res){',
+                '    if (root == nullptr){',
+                '        return; // 操作：空分区直接返回',
+                '    }',
+                '    res.push_back(root->val); // 操作：访问当前分区',
+                '    preOrder(root->left, res); // 操作：递归左分区',
+                '    preOrder(root->right, res); // 操作：递归右分区',
+                '}'
+            ],
+            cpp:[
+                '// 操作：先序遍历分区树',
+                'void preOrder(TreeNode* root, vector<string>& res){',
+                '    if (root == nullptr){',
+                '        return; // 操作：空返回',
+                '    }',
+                '    res.push_back(root->val); // 操作：访问分区',
+                '    preOrder(root->left, res); // 操作：递归左子树',
+                '    preOrder(root->right, res); // 操作：递归右子树',
+                '}'
+            ]
+        },
+        depth:{
+            prompt:'请用 C++ 实现二叉树求深度（空树 return 0，递归左右子树，return 1+max(left,right)），无空行、每步注释。',
+            rows:[['空树','return 0','高亮'],['左右深度','递归 left/right','高亮'],['返回最大+1','return 1+max','高亮']],
+            complexity:'深度 O(n)，空间 O(h)。',
+            tip:'求分区树深度，用于评估分类层级。',
+            pseudo:[
+                '// 操作：求快递分区树深度',
+                'int depth(TreeNode* root){',
+                '    if (root == nullptr){',
+                '        return 0; // 操作：空树深度 0',
+                '    }',
+                '    int leftDepth = depth(root->left); // 操作：左分区深度',
+                '    int rightDepth = depth(root->right); // 操作：右分区深度',
+                '    return 1 + max(leftDepth, rightDepth); // 操作：返回较大+1',
+                '}'
+            ],
+            cpp:[
+                '// 操作：求树深度',
+                'int depth(TreeNode* root){',
+                '    if (root == nullptr){',
+                '        return 0; // 操作：空树返回 0',
+                '    }',
+                '    int leftDepth = depth(root->left); // 操作：左子树',
+                '    int rightDepth = depth(root->right); // 操作：右子树',
+                '    return 1 + max(leftDepth, rightDepth); // 操作：返回最大深度',
+                '}'
+            ]
+        },
+        huffman:{
+            prompt:'请用 C++ 实现 Huffman 压缩取件码（优先队列每次合并最小两权值节点，生成前缀编码），无空行、每步注释并同步高亮合并步骤。',
+            rows:[['优先队列','最小堆','高亮取最小'],['合并最小两节点','a+b','高亮新节点'],['生成前缀编码','左0右1','注释']],
+            complexity:'Huffman 合并 O(n log n)，空间 O(n)。',
+            tip:'按各楼栋包裹量作为权值建 Huffman 树，高频分区用短码压缩取件码。',
+            pseudo:[
+                '// 操作：Huffman 压缩取件码',
+                'Node* buildHuffman(vector<int>& weights){',
+                '    priority_queue<Node*, vector<Node*>, Cmp> pq; // 操作：最小堆',
+                '    for (int w : weights){',
+                '        pq.push(new Node(w)); // 操作：每个权值入堆',
+                '    }',
+                '    while (pq.size() > 1){',
+                '        Node* a = pq.top(); pq.pop(); // 操作：取最小节点 a',
+                '        Node* b = pq.top(); pq.pop(); // 操作：取最小节点 b',
+                '        Node* parent = new Node(a->w + b->w, a, b); // 操作：合并新节点',
+                '        pq.push(parent); // 操作：新节点入堆',
+                '    }',
+                '    return pq.top(); // 操作：返回 Huffman 树根',
+                '}'
+            ],
+            cpp:[
+                '// 操作：Huffman 压缩取件码建树',
+                'Node* buildHuffman(vector<int>& weights){',
+                '    priority_queue<Node*, vector<Node*>, Cmp> pq; // 操作：最小堆',
+                '    for (int w : weights){',
+                '        pq.push(new Node(w)); // 操作：权值入堆',
+                '    }',
+                '    while (pq.size() > 1){',
+                '        Node* a = pq.top(); pq.pop(); // 操作：取最小 a',
+                '        Node* b = pq.top(); pq.pop(); // 操作：取最小 b',
+                '        Node* parent = new Node(a->w + b->w, a, b); // 操作：合并',
+                '        pq.push(parent); // 操作：入堆',
+                '    }',
+                '    return pq.top(); // 操作：返回根节点',
+                '}'
+            ]
+        },
+        avl:{
+            prompt:'请用 C++ 实现 AVL 右旋（x=y->left，y->left=x->right，x->right=y，return x），无空行、每步注释并同步高亮。',
+            rows:[['记录左孩子','x=y->left','高亮'],['转移右子树','y->left=x->right','高亮'],['y 成为右孩子','x->right=y','高亮'],['返回新根','return x','高亮']],
+            complexity:'AVL 单次旋转 O(1)，查找 O(log n)。',
+            tip:'分类树失衡时右旋：把左孩子提为新根，保证查件树平衡。',
+            pseudo:[
+                '// 操作：AVL 右旋恢复平衡',
+                'TreeNode* rotateRight(TreeNode* y){',
+                '    TreeNode* x = y->left; // 操作：x 为 y 的左孩子',
+                '    y->left = x->right; // 操作：x 右子树挂给 y 左',
+                '    x->right = y; // 操作：y 成为 x 的右孩子',
+                '    return x; // 操作：返回新子树根',
+                '}'
+            ],
+            cpp:[
+                '// 操作：AVL 右旋',
+                'TreeNode* rotateRight(TreeNode* y){',
+                '    TreeNode* x = y->left; // 操作：取左孩子',
+                '    y->left = x->right; // 操作：右子树转移',
+                '    x->right = y; // 操作：y 成为右孩子',
+                '    return x; // 操作：返回新根',
+                '}'
+            ]
+        }
+    },
+    graph:{
+        dfs:{
+            prompt:'请用 C++ 实现图 DFS 配送巡航（访问标记 visited、遍历邻接点、递归未访问邻居），无空行、每步注释并同步高亮。',
+            rows:[['标记到达','visited[u]=true','高亮'],['遍历邻接','for v:adj[u]','高亮'],['递归未访问','dfs(v)','高亮']],
+            complexity:'DFS O(V+E)，空间 O(V)。',
+            tip:'从驿站 0 出发深度优先巡航所有楼栋。',
+            pseudo:[
+                '// 操作：DFS 配送巡航',
+                'void dfs(int u, vector<bool>& visited){',
+                '    visited[u] = true; // 操作：标记已到达',
+                '    for (int v : adj[u]){',
+                '        if (!visited[v]){ // 操作：未访问邻居',
+                '            dfs(v, visited); // 操作：递归巡航',
+                '        }',
+                '    }',
+                '}'
+            ],
+            cpp:[
+                '// 操作：DFS',
+                'void dfs(int u, vector<bool>& visited){',
+                '    visited[u] = true; // 操作：标记访问',
+                '    for (int v : adj[u]){',
+                '        if (!visited[v]){ dfs(v, visited); } // 操作：递归未访问邻居',
+                '    }',
+                '}'
+            ]
+        },
+        bfs:{
+            prompt:'请用 C++ 实现图 BFS 逐层派送（创建队列、起点入队、队首出队、未访问邻居标记并入队），无空行、每步注释并同步高亮入队/出队。',
+            rows:[['起点入队','q.push(start)','高亮'],['队首出队','u=q.front/q.pop','高亮'],['邻居入队','visited/ push','高亮']],
+            complexity:'BFS O(V+E)，空间 O(V)。',
+            tip:'从驿站 0 出发按层派送，离驿站近的楼栋先送到。',
+            pseudo:[
+                '// 操作：BFS 逐层派送',
+                'void bfs(int start){',
+                '    vector<bool> visited(n, false); // 操作：访问标记',
+                '    queue<int> q; // 操作：创建派送队列',
+                '    q.push(start); // 操作：起点入队',
+                '    visited[start] = true; // 操作：标记起点',
+                '    while (!q.empty()){',
+                '        int u = q.front(); q.pop(); // 操作：队首出队派送',
+                '        for (int v : adj[u]){',
+                '            if (!visited[v]){',
+                '                visited[v] = true; // 操作：标记已入队',
+                '                q.push(v); // 操作：邻居入队',
+                '            }',
+                '        }',
+                '    }',
+                '}'
+            ],
+            cpp:[
+                '// 操作：BFS 逐层派送',
+                'void bfs(int start){',
+                '    vector<bool> visited(n, false);',
+                '    queue<int> q; // 操作：创建队列',
+                '    q.push(start); // 操作：起点入队',
+                '    visited[start] = true;',
+                '    while (!q.empty()){',
+                '        int u = q.front(); q.pop(); // 操作：出队',
+                '        for (int v : adj[u]){',
+                '            if (!visited[v]){',
+                '                visited[v] = true; // 操作：标记',
+                '                q.push(v); // 操作：入队',
+                '            }',
+                '        }',
+                '    }',
+                '}'
+            ]
+        },
+        dijkstra:{
+            prompt:'请用 C++ 实现 Dijkstra 最短配送（初始化 INF、起点 0、每次选未访问最小 dist、松弛邻边），无空行、每步注释并同步高亮。',
+            rows:[['初始化','dist=INF, start=0','高亮'],['选最小点','u=min dist','高亮'],['松弛边','dist[v]=min(...)','高亮']],
+            complexity:'Dijkstra O(V²) 或 O(E log V)。',
+            tip:'计算驿站到各宿舍楼最短配送距离。',
+            pseudo:[
+                '// 操作：Dijkstra 最短配送',
+                'void dijkstra(int start){',
+                '    fill(dist.begin(), dist.end(), INF); // 操作：初始化无穷',
+                '    dist[start] = 0; // 操作：驿站距离 0',
+                '    for (int k = 0; k < n; k++){',
+                '        int u = -1; // 操作：选未访问最小 dist',
+                '        for (int i = 0; i < n; i++){',
+                '            if (!visited[i] && (u == -1 || dist[i] < dist[u])){ u = i; }',
+                '        }',
+                '        visited[u] = true; // 操作：标记已确定',
+                '        for (int v : adj[u]){',
+                '            if (!visited[v]){ dist[v] = min(dist[v], dist[u] + weight[u][v]); } // 操作：松弛',
+                '        }',
+                '    }',
+                '}'
+            ],
+            cpp:[
+                '// 操作：Dijkstra 最短配送',
+                'void dijkstra(int start){',
+                '    fill(dist.begin(), dist.end(), INF);',
+                '    dist[start] = 0; // 操作：起点距离 0',
+                '    for (int k = 0; k < n; k++){',
+                '        int u = -1; // 操作：选最小点',
+                '        for (int i = 0; i < n; i++){',
+                '            if (!visited[i] && (u == -1 || dist[i] < dist[u])){ u = i; }',
+                '        }',
+                '        visited[u] = true; // 操作：标记',
+                '        for (int v : adj[u]){',
+                '            if (!visited[v]){ dist[v] = min(dist[v], dist[u] + weight[u][v]); } // 操作：松弛',
+                '        }',
+                '    }',
+                '}'
+            ]
+        },
+        prim:{
+            prompt:'请用 C++ 实现 Prim 最小布线（从驿站集合出发，每次选连接集合内外的最小边，加入新楼栋直到全部连通），无空行、每步注释并同步高亮选边。',
+            rows:[['初始集合','inMST[start]=true','高亮'],['选最小边','min weight edge','高亮'],['加入集合','inMST[v]=true','高亮']],
+            complexity:'Prim O(V²)。',
+            tip:'从驿站开始逐步选最小成本边连接所有楼栋，形成最小布线方案。',
+            pseudo:[
+                '// 操作：Prim 最小成本布线',
+                'void prim(int start){',
+                '    vector<bool> inMST(n, false);',
+                '    inMST[start] = true; // 操作：驿站先加入集合',
+                '    for (int step = 0; step < n - 1; step++){',
+                '        int bestU = -1, bestV = -1, bestW = INF; // 操作：选最小边',
+                '        for (int u = 0; u < n; u++){',
+                '            if (!inMST[u]){ continue; }',
+                '            for (int v : adj[u]){',
+                '                if (!inMST[v] && weight[u][v] < bestW){',
+                '                    bestW = weight[u][v]; bestU = u; bestV = v; // 操作：更新最小边',
+                '                }',
+                '            }',
+                '        }',
+                '        inMST[bestV] = true; // 操作：新楼栋加入布线集合',
+                '    }',
+                '}'
+            ],
+            cpp:[
+                '// 操作：Prim 最小布线',
+                'void prim(int start){',
+                '    vector<bool> inMST(n, false);',
+                '    inMST[start] = true; // 操作：起点入集合',
+                '    for (int step = 0; step < n - 1; step++){',
+                '        int bestU = -1, bestV = -1, bestW = INF;',
+                '        for (int u = 0; u < n; u++){',
+                '            if (!inMST[u]){ continue; }',
+                '            for (int v : adj[u]){',
+                '                if (!inMST[v] && weight[u][v] < bestW){',
+                '                    bestW = weight[u][v]; bestU = u; bestV = v; // 操作：更新最小边',
+                '                }',
+                '            }',
+                '        }',
+                '        inMST[bestV] = true; // 操作：加入集合',
+                '    }',
+                '}'
+            ]
+        },
+        kruskal:{
+            prompt:'请用 C++ 实现 Kruskal 最小布线（边按权排序、并查集判断是否成环、不成环则选边加入生成树），无空行、每步注释并同步高亮选边/防环。',
+            rows:[['边排序','sort by weight','高亮'],['并查集防环','find(u)!=find(v)','高亮'],['选边合并','union + add','高亮']],
+            complexity:'Kruskal O(E log E)。',
+            tip:'所有路线按成本排序，逐条用并查集判断不成环才布线。',
+            pseudo:[
+                '// 操作：Kruskal 最小成本布线',
+                'void kruskal(){',
+                '    sort(edges.begin(), edges.end(), byWeight); // 操作：边按成本排序',
+                '    DSU dsu(n); // 操作：初始化并查集',
+                '    for (Edge e : edges){',
+                '        if (dsu.find(e.u) != dsu.find(e.v)){ // 操作：不成环才选',
+                '            dsu.unite(e.u, e.v); // 操作：并查集合并',
+                '            addToMST(e); // 操作：加入生成树布线',
+                '        }',
+                '    }',
+                '}'
+            ],
+            cpp:[
+                '// 操作：Kruskal 最小布线',
+                'void kruskal(){',
+                '    sort(edges.begin(), edges.end(), byWeight); // 操作：边排序',
+                '    DSU dsu(n); // 操作：并查集',
+                '    for (Edge e : edges){',
+                '        if (dsu.find(e.u) != dsu.find(e.v)){ // 操作：防环',
+                '            dsu.unite(e.u, e.v); // 操作：合并集合',
+                '            addToMST(e); // 操作：选边',
+                '        }',
+                '    }',
+                '}'
+            ]
+        }
+    },
+    search:{
+        seq:{
+            prompt:'请用 C++ 实现顺序查找取件码（for 遍历、命中 return i、遍历完 return -1），无空行、每步注释并同步高亮 return。',
+            rows:[['逐项比对','for + if','每比较一帧'],['命中返回','return i','高亮'],['未找到','return -1','高亮']],
+            complexity:'顺序查找 O(n)。',
+            tip:'逐格比对取件码，命中返回位置，否则返回 -1。',
+            pseudo:[
+                '// 操作：顺序查找取件码',
+                'int seqSearch(vector<int>& data, int target){',
+                '    for (int i = 0; i < data.size(); i++){',
+                '        if (data[i] == target){ return i; } // 操作：命中返回下标',
+                '    }',
+                '    return -1; // 操作：未找到返回 -1',
+                '}'
+            ],
+            cpp:[
+                '// 操作：顺序查找',
+                'int seqSearch(vector<int>& data, int target){',
+                '    for (int i = 0; i < data.size(); i++){',
+                '        if (data[i] == target){ return i; } // 操作：命中返回',
+                '    }',
+                '    return -1; // 操作：未找到',
+                '}'
+            ]
+        },
+        bin:{
+            prompt:'请用 C++ 实现二分查找取件码（low/high 区间、mid 中点比较、收缩边界、命中 return mid、return -1），无空行、每步注释并同步高亮。',
+            rows:[['初始化边界','low/high','高亮'],['取中点比较','mid','高亮'],['收缩边界','low/high 更新','高亮'],['返回','return mid / -1','高亮']],
+            complexity:'二分查找 O(log n)。',
+            tip:'有序取件码表二分定位，每次收缩一半区间。',
+            pseudo:[
+                '// 操作：二分查找取件码',
+                'int binSearch(vector<int>& data, int target){',
+                '    int low = 0; // 操作：左边界',
+                '    int high = data.size() - 1; // 操作：右边界',
+                '    while (low <= high){',
+                '        int mid = (low + high) / 2; // 操作：取中点',
+                '        if (data[mid] == target){ return mid; } // 操作：命中返回 mid',
+                '        else if (data[mid] < target){ low = mid + 1; } // 操作：收缩左边界',
+                '        else{ high = mid - 1; } // 操作：收缩右边界',
+                '    }',
+                '    return -1; // 操作：未找到返回 -1',
+                '}'
+            ],
+            cpp:[
+                '// 操作：二分查找',
+                'int binSearch(vector<int>& data, int target){',
+                '    int low = 0; // 操作：左边界',
+                '    int high = data.size() - 1; // 操作：右边界',
+                '    while (low <= high){',
+                '        int mid = (low + high) / 2; // 操作：中点',
+                '        if (data[mid] == target){ return mid; } // 操作：命中',
+                '        else if (data[mid] < target){ low = mid + 1; } // 操作：左收缩',
+                '        else{ high = mid - 1; } // 操作：右收缩',
+                '    }',
+                '    return -1; // 操作：未找到',
+                '}'
+            ]
+        },
+        hash:{
+            prompt:'请用 C++ 实现哈希桶查找取件码（取模计算桶索引、遍历桶内链表比对、命中 return true 否则 false），无空行、每步注释。',
+            rows:[['取模','target % 7','高亮'],['定位桶','buckets[b]','高亮'],['桶内比对','include 判断','高亮']],
+            complexity:'哈希查找平均 O(1)，空间 O(n)。',
+            tip:'取件码取模 7 定位哈希桶，桶内拉链比对。',
+            pseudo:[
+                '// 操作：哈希桶查找取件码',
+                'bool hashFind(vector<vector<int>>& buckets, int target){',
+                '    int b = target % 7; // 操作：取模定位桶',
+                '    for (int v : buckets[b]){',
+                '        if (v == target){ return true; } // 操作：桶内找到',
+                '    }',
+                '    return false; // 操作：桶内未找到',
+                '}'
+            ],
+            cpp:[
+                '// 操作：哈希桶查找',
+                'bool hashFind(vector<vector<int>>& buckets, int target){',
+                '    int b = target % 7; // 操作：取模',
+                '    for (int v : buckets[b]){',
+                '        if (v == target){ return true; } // 操作：找到',
+                '    }',
+                '    return false; // 操作：未找到',
+                '}'
+            ]
+        },
+        linear:{
+            prompt:'请用 C++ 实现开放定址线性探测（h=key%M、冲突后 h=(h+1)%M、命中返回位置、未找到 return -1），无空行、每步注释并同步高亮冲突后移。',
+            rows:[['取模初位','h=key%M','高亮'],['冲突后移','h=(h+1)%M','高亮'],['返回','return pos / -1','高亮']],
+            complexity:'线性探测平均 O(1+1/(1-α))，最坏 O(n)。',
+            tip:'取件码冲突时线性探测后移一格继续找空位或目标。',
+            pseudo:[
+                '// 操作：线性探测解决冲突',
+                'int linearProbe(vector<int>& table, int M, int target){',
+                '    int pos = target % M; // 操作：初始位置',
+                '    int probes = 1;',
+                '    while (table[pos] != -1 && table[pos] != target){',
+                '        pos = (pos + 1) % M; // 操作：冲突后移一格',
+                '        probes++;',
+                '    }',
+                '    if (table[pos] == target){ return pos; } // 操作：找到',
+                '    return -1; // 操作：未找到',
+                '}'
+            ],
+            cpp:[
+                '// 操作：线性探测查找',
+                'int linearProbe(vector<int>& table, int M, int target){',
+                '    int pos = target % M; // 操作：初始哈希',
+                '    while (table[pos] != -1 && table[pos] != target){',
+                '        pos = (pos + 1) % M; // 操作：冲突后移',
+                '    }',
+                '    if (table[pos] == target){ return pos; } // 操作：命中',
+                '    return -1; // 操作：未找到',
+                '}'
+            ]
+        },
+        asl:{
+            prompt:'请用 C++ 计算拉链法 ASL 平均查找长度（统计各桶长度 c、总比较 sum=c*(c+1)/2、ASL=sum/n），无空行、每步注释。',
+            rows:[['统计桶长','cnt=bucket size','高亮'],['累加比较','sum += c*(c+1)/2','高亮'],['计算 ASL','sum / n','高亮']],
+            complexity:'ASL 计算 O(M)，空间 O(1)。',
+            tip:'用平均查找长度 ASL 衡量取件码查询效率，越接近 1 越高效。',
+            pseudo:[
+                '// 操作：计算拉链法 ASL 平均查找长度',
+                'double calcASL(vector<vector<int>>& buckets){',
+                '    double total = 0; // 操作：总比较次数',
+                '    int n = 0; // 操作：包裹总数',
+                '    for (auto& b : buckets){',
+                '        int c = b.size(); // 操作：当前桶链长',
+                '        total += c * (c + 1) / 2.0; // 操作：桶内 1+2+..+c',
+                '        n += c;',
+                '    }',
+                '    return total / n; // 操作：返回平均比较次数',
+                '}'
+            ],
+            cpp:[
+                '// 操作：计算 ASL',
+                'double calcASL(vector<vector<int>>& buckets){',
+                '    double total = 0;',
+                '    int n = 0;',
+                '    for (auto& b : buckets){',
+                '        int c = b.size(); // 操作：桶长',
+                '        total += c * (c + 1) / 2.0; // 操作：累加比较',
+                '        n += c;',
+                '    }',
+                '    return total / n; // 操作：平均查找长度',
+                '}'
+            ]
+        }
+    },
+    sort:{
+        bubble:{
+            prompt:'请用 C++ 实现冒泡排序，模拟快递高峰按包裹到达时间/数量排序（逆序交换、无交换提前结束），无空行、每步注释并同步高亮比较/交换。',
+            rows:[['比较相邻','data[j]>data[j+1]','高亮'],['交换','swap 相邻','高亮'],['提前结束','!swapped break','高亮']],
+            complexity:'O(n²)，最好 O(n)，O(1)，稳定。',
+            tip:'快递高峰按包裹量排序：冒泡相邻逆序交换，无交换说明同批次有序提前结束。',
+            pseudo:[
+                '// 操作：冒泡排序包裹量（按到达量/优先级）',
+                'void bubbleSort(vector<int>& data){',
+                '    int n = data.size();',
+                '    for (int i = 0; i < n - 1; i++){',
+                '        bool swapped = false; // 操作：标记本趟是否交换',
+                '        for (int j = 0; j < n - 1 - i; j++){',
+                '            if (data[j] > data[j + 1]){ // 操作：逆序判断',
+                '                swap(data[j], data[j + 1]); // 操作：交换相邻包裹',
+                '                swapped = true;',
+                '            }',
+                '        }',
+                '        if (!swapped){ break; } // 操作：已有序提前结束',
+                '    }',
+                '}'
+            ],
+            cpp:[
+                '// 操作：冒泡排序高峰包裹量',
+                'void bubbleSort(vector<int>& data){',
+                '    int n = (int)data.size();',
+                '    for (int i = 0; i < n - 1; i++){',
+                '        bool swapped = false; // 操作：本趟是否交换',
+                '        for (int j = 0; j < n - 1 - i; j++){',
+                '            if (data[j] > data[j + 1]){ // 操作：逆序比较',
+                '                swap(data[j], data[j + 1]); // 操作：交换',
+                '                swapped = true;',
+                '            }',
+                '        }',
+                '        if (!swapped){ break; } // 操作：提前结束',
+                '    }',
+                '}'
+            ]
+        },
+        insert:{
+            prompt:'请用 C++ 实现插入排序，模拟按包裹重量/到达顺序排序（取出 key、较大包裹后移、插入空位），无空行、每步注释并同步高亮。',
+            rows:[['取出 key','key=data[i]','高亮'],['后移','data[j+1]=data[j]','高亮'],['插入','data[j+1]=key','高亮']],
+            complexity:'平均 O(n²)，最好 O(n)，O(1)，稳定。',
+            tip:'同批次快递按重量插入排序，基本有序时最快。',
+            pseudo:[
+                '// 操作：插入排序包裹重量',
+                'void insertionSort(vector<int>& data){',
+                '    for (int i = 1; i < data.size(); i++){',
+                '        int key = data[i]; // 操作：取出待插包裹',
+                '        int j = i - 1;',
+                '        while (j >= 0 && data[j] > key){',
+                '            data[j + 1] = data[j]; // 操作：较大包裹后移',
+                '            j--;',
+                '        }',
+                '        data[j + 1] = key; // 操作：插入空位',
+                '    }',
+                '}'
+            ],
+            cpp:[
+                '// 操作：插入排序包裹',
+                'void insertionSort(vector<int>& data){',
+                '    for (int i = 1; i < (int)data.size(); i++){',
+                '        int key = data[i]; // 操作：取出 key',
+                '        int j = i - 1;',
+                '        while (j >= 0 && data[j] > key){',
+                '            data[j + 1] = data[j]; // 操作：后移',
+                '            j--;',
+                '        }',
+                '        data[j + 1] = key; // 操作：插入',
+                '    }',
+                '}'
+            ]
+        },
+        quick:{
+            prompt:'请用 C++ 实现快速排序，模拟高吞吐包裹排序（选基准、右找小左填、左找大右填、基准归位 return low），无空行、每步注释。',
+            rows:[['选基准','pivot=data[low]','高亮'],['右找小/左找大','填坑','高亮'],['基准归位','return low','高亮']],
+            complexity:'平均 O(n log n)，最坏 O(n²)，O(log n)，不稳定。',
+            tip:'取件高峰快排分区，快速把轻重包裹分开。',
+            pseudo:[
+                '// 操作：快排分区包裹优先级',
+                'int partition(vector<int>& data, int low, int high){',
+                '    int pivot = data[low]; // 操作：选左端为基准',
+                '    while (low < high){',
+                '        while (low < high && data[high] >= pivot){ high--; } // 操作：右找小',
+                '        data[low] = data[high]; // 操作：小值左填',
+                '        while (low < high && data[low] <= pivot){ low++; } // 操作：左找大',
+                '        data[high] = data[low]; // 操作：大值右填',
+                '    }',
+                '    data[low] = pivot; // 操作：基准归位',
+                '    return low;',
+                '}'
+            ],
+            cpp:[
+                '// 操作：快排分区',
+                'int partition(vector<int>& data, int low, int high){',
+                '    int pivot = data[low]; // 操作：选基准',
+                '    while (low < high){',
+                '        while (low < high && data[high] >= pivot){ high--; } // 操作：右找小',
+                '        data[low] = data[high]; // 操作：左填',
+                '        while (low < high && data[low] <= pivot){ low++; } // 操作：左找大',
+                '        data[high] = data[low]; // 操作：右填',
+                '    }',
+                '    data[low] = pivot; // 操作：归位',
+                '    return low;',
+                '}'
+            ]
+        },
+        merge:{
+            prompt:'请用 C++ 实现归并排序，模拟同时间多批次包裹稳定排序（拆分、左右比较合并、写回），无空行、每步注释。',
+            rows:[['取中点','mid','高亮'],['递归左右','mergeSort','高亮'],['合并','merge','高亮']],
+            complexity:'O(n log n)，O(n)，稳定。',
+            tip:'要求同批次相等包裹保持先后顺序时用归并排序。',
+            pseudo:[
+                '// 操作：归并排序稳定包裹批次',
+                'void mergeSort(vector<int>& data, int left, int right){',
+                '    if (left >= right){ return; } // 操作：单元素返回',
+                '    int mid = (left + right) / 2; // 操作：取中点',
+                '    mergeSort(data, left, mid); // 操作：递归左半',
+                '    mergeSort(data, mid + 1, right); // 操作：递归右半',
+                '    merge(data, left, mid, right); // 操作：合并有序两段',
+                '}'
+            ],
+            cpp:[
+                '// 操作：归并排序',
+                'void mergeSort(vector<int>& data, int left, int right){',
+                '    if (left >= right){ return; } // 操作：单元素返回',
+                '    int mid = (left + right) / 2; // 操作：取中点',
+                '    mergeSort(data, left, mid); // 操作：左半递归',
+                '    mergeSort(data, mid + 1, right); // 操作：右半递归',
+                '    merge(data, left, mid, right); // 操作：合并',
+                '}'
+            ]
+        },
+        heap:{
+            prompt:'请用 C++ 实现堆排序，模拟按优先级排高峰包裹（大顶堆父子比较、交换、递归调整），无空行、每步注释。',
+            rows:[['找最大孩子','left/right 比较','高亮'],['交换父子','swap','高亮'],['向下调整','heapify','高亮']],
+            complexity:'O(n log n)，O(1)，不稳定。',
+            tip:'内存紧张时用堆排按包裹优先级整理。',
+            pseudo:[
+                '// 操作：大顶堆调整高峰包裹优先级',
+                'void heapify(vector<int>& data, int n, int i){',
+                '    int largest = i;',
+                '    int left = 2 * i + 1;',
+                '    int right = 2 * i + 2;',
+                '    if (left < n && data[left] > data[largest]){ largest = left; } // 操作：左孩子更大',
+                '    if (right < n && data[right] > data[largest]){ largest = right; } // 操作：右孩子更大',
+                '    if (largest != i){',
+                '        swap(data[i], data[largest]); // 操作：交换父子',
+                '        heapify(data, n, largest); // 操作：继续向下调整',
+                '    }',
+                '}'
+            ],
+            cpp:[
+                '// 操作：堆调整',
+                'void heapify(vector<int>& data, int n, int i){',
+                '    int largest = i;',
+                '    int left = 2 * i + 1;',
+                '    int right = 2 * i + 2;',
+                '    if (left < n && data[left] > data[largest]){ largest = left; } // 操作：左孩子更大',
+                '    if (right < n && data[right] > data[largest]){ largest = right; } // 操作：右孩子更大',
+                '    if (largest != i){',
+                '        swap(data[i], data[largest]); // 操作：交换',
+                '        heapify(data, n, largest); // 操作：递归调整',
+                '    }',
+                '}'
+            ]
+        }
+    }
+};
+
+/* ================= 1 顺序表 ================= */
+let seqData=[1024,1025,1026,1027], seqCap=6;
+function initSeqUI(){
+    document.getElementById('secTitle').innerText='01 货架格口上架（顺序表）';
+    document.getElementById('toolbar').innerHTML=`
+        <input type="number" id="seqVal" value="1028" style="width:82px" placeholder="取件码">
+        <input type="number" id="seqIdx" value="2" style="width:64px" placeholder="格口">
+        <button class="btn" onclick="seqOp('insert')">包裹上架</button>
+        <button class="btn dark" onclick="seqOp('del')">下架取走</button>
+        <button class="btn dark" onclick="seqOp('find')">按码找格</button>
+        <button class="btn" onclick="seqOp('expand')">货架扩容</button>
+        <button class="btn ext" onclick="seqOp('reverse')">盘点逆置</button>
+        <button class="btn ext" onclick="seqOp('merge')">合并货区</button>
+        ${playCtrl()}
+    `;
+    applyMeta({
+        prompt:codeBank.seq.insert.prompt,
+        rows:codeBank.seq.insert.rows,
+        complexity:codeBank.seq.insert.complexity,
+        tip:'货架上架：检查容量→满扩容→包裹后移→写入取件码→return true。',
+        pseudo:codeBank.seq.insert.pseudo,
+        cpp:codeBank.seq.insert.cpp
+    });
+    seqReset();
+}
+function seqReset(){
+    seqData=[1024,1025,1026,1027];
+    seqCap=6;
+    frames=[{type:'seq',arr:[...seqData],cap:seqCap,hl:[],mode:'normal',desc:'操作：初始化货架',hlP:1,hlC:1}];
+    frameIdx=0;
+    renderCurrent();
+}
+function seqOp(op){
+    stopPlay();
+    const val=+document.getElementById('seqVal').value;
+    const idx=+document.getElementById('seqIdx').value;
+    frames=[];
+    if(op==='expand'){
+        applyMeta({prompt:codeBank.seq.insert.prompt,rows:codeBank.seq.insert.rows,complexity:codeBank.seq.insert.complexity,tip:'扩容货架：翻倍容量并迁移旧包裹。',pseudo:codeBank.seq.insert.pseudo,cpp:codeBank.seq.insert.cpp});
+        frames.push({type:'seq',arr:[...seqData],cap:seqCap,hl:[],mode:'normal',desc:'操作：准备扩容货架',hlP:3,hlC:2});
+        seqCap*=2;
+        frames.push({type:'seq',arr:[...seqData],cap:seqCap,hl:[],mode:'swap',desc:`操作：货架扩容至 ${seqCap}`,hlP:3,hlC:2});
+    }
+    if(op==='insert'){
+        applyMeta({prompt:codeBank.seq.insert.prompt,rows:codeBank.seq.insert.rows,complexity:codeBank.seq.insert.complexity,tip:'货架上架：检查满架→扩容→元素后移→写入取件码→return true。',pseudo:codeBank.seq.insert.pseudo,cpp:codeBank.seq.insert.cpp});
+        frames.push({type:'seq',arr:[...seqData],cap:seqCap,hl:[],mode:'normal',desc:'操作：检查货架容量',hlP:3,hlC:14});
+        if(seqData.length>=seqCap){
+            seqCap*=2;
+            frames.push({type:'seq',arr:[...seqData],cap:seqCap,hl:[],mode:'swap',desc:`操作：满架扩容至 ${seqCap}`,hlP:4,hlC:15});
+        }
+        const pos=Math.max(0,Math.min(idx,seqData.length));
+        frames.push({type:'seq',arr:[...seqData],cap:seqCap,hl:[],mode:'normal',desc:`操作：取件码 ${val} 准备上架格口 ${pos}`,hlP:6,hlC:17});
+        seqData.push(0);
+        for(let i=seqData.length-1;i>pos;i--){
+            seqData[i]=seqData[i-1];
+            frames.push({type:'seq',arr:[...seqData],cap:seqCap,hl:[i-1,i],mode:'compare',desc:'操作：包裹后移腾位',hlP:7,hlC:18});
+        }
+        seqData[pos]=val;
+        frames.push({type:'seq',arr:[...seqData],cap:seqCap,hl:[pos],mode:'found',desc:`操作：取件码 ${val} 写入格口 ${pos}`,hlP:9,hlC:20});
+        frames.push({type:'seq',arr:[...seqData],cap:seqCap,hl:[pos],mode:'found',desc:'操作：return true 返回上架成功',hlP:11,hlC:22});
+        setSide(`操作完成：取件码 <b>${val}</b> 已上架格口 <b>${pos}</b>（return true），已用 ${seqData.length}/${seqCap}。`);
+    }
+    if(op==='del'&&idx>=0&&idx<seqData.length){
+        const code=seqData[idx];
+        frames.push({type:'seq',arr:[...seqData],cap:seqCap,hl:[idx],mode:'swap',desc:`操作：准备取走格口 ${idx}`,hlP:7,hlC:18});
+        seqData.splice(idx,1);
+        frames.push({type:'seq',arr:[...seqData],cap:seqCap,hl:[],mode:'normal',desc:`操作：取走包裹 ${code} 完成`,hlP:9,hlC:20});
+        setSide(`操作完成：已取走格口 <b>${idx}</b> 的包裹 <b>${code}</b>。`);
+    }
+    if(op==='find'){
+        applyMeta({prompt:codeBank.seq.find.prompt,rows:codeBank.seq.find.rows,complexity:codeBank.seq.find.complexity,tip:'按取件码顺序查找货架格口：命中 return i，未找到 return -1。',pseudo:codeBank.seq.find.pseudo,cpp:codeBank.seq.find.cpp});
+        frames.push({type:'seq',arr:[...seqData],cap:seqCap,hl:[],mode:'normal',desc:`操作：按取件码查找 ${val}`,hlP:2,hlC:2});
+        let found=false;
+        for(let i=0;i<seqData.length;i++){
+            frames.push({type:'seq',arr:[...seqData],cap:seqCap,hl:[i],mode:'compare',desc:`操作：比对格口 ${i} 取件码 ${seqData[i]}`,hlP:3,hlC:3});
+            if(seqData[i]===val){
+                frames.push({type:'seq',arr:[...seqData],cap:seqCap,hl:[i],mode:'found',desc:`操作：命中，return ${i}`,hlP:4,hlC:4});
+                setSide(`操作完成：找到取件码 <b>${val}</b> 在格口 <b>${i}</b>（return ${i}）。`);
+                found=true;
+                break;
+            }
+        }
+        if(!found){
+            frames.push({type:'seq',arr:[...seqData],cap:seqCap,hl:[],mode:'normal',desc:'操作：未找到，return -1',hlP:7,hlC:7});
+            setSide(`操作结果：未找到取件码 ${val}（return -1）。`);
+        }
+    }
+    if(op==='reverse'){
+        frames.push({type:'seq',arr:[...seqData],cap:seqCap,hl:[],mode:'normal',desc:'操作：开始货架逆置盘点',hlP:14,hlC:3});
+        let l=0, r=seqData.length-1;
+        while(l<r){
+            frames.push({type:'seq',arr:[...seqData],cap:seqCap,hl:[l,r],mode:'compare',desc:`操作：交换格口 ${l} 与 ${r}`,hlP:16,hlC:3});
+            [seqData[l],seqData[r]]=[seqData[r],seqData[l]];
+            frames.push({type:'seq',arr:[...seqData],cap:seqCap,hl:[l,r],mode:'found',desc:'操作：交换完成',hlP:17,hlC:3});
+            l++;
+            r--;
+        }
+        frames.push({type:'seq',arr:[...seqData],cap:seqCap,hl:seqData.map((_,i)=>i),mode:'found',desc:'操作：货架盘点逆置完成',hlP:17,hlC:3});
+        setSide('操作完成：整排货架逆置盘点完成。');
+    }
+    if(op==='merge'){
+        const a=[1024,1026,1028], b=[1025,1027,1029], res=[];
+        let i=0, j=0;
+        while(i<a.length&&j<b.length){
+            const take=a[i]<=b[j]?a[i++]:b[j++];
+            res.push(take);
+            frames.push({type:'seq',arr:[...res],cap:8,hl:[res.length-1],mode:'compare',desc:`操作：归并取件码 ${take}`,hlP:1,hlC:1});
+        }
+        while(i<a.length){res.push(a[i++]);}
+        while(j<b.length){res.push(b[j++]);}
+        frames.push({type:'seq',arr:[...res],cap:8,hl:res.map((_,k)=>k),mode:'found',desc:'操作：合并货区完成',hlP:1,hlC:1});
+        setSide(`操作完成：合并结果 ${res.join(', ')}`);
+    }
+    frameIdx=0;
+    renderCurrent();
+    togglePlay();
+}
+function renderSeqFrame(f){
+    let h='<div class="cell-row">';
+    for(let i=0;i<f.cap;i++){
+        const has=i<f.arr.length;
+        let cls=has?'cell':'cell empty';
+        if(f.hl.includes(i)){cls+=f.mode==='swap'?' swap':(f.mode==='found'?' found':' compare');}
+        h+=`<div class="${cls}">${has?`<span>${f.arr[i]}</span><span class="sub">取件码</span>`:'空位'}<span class="idx">${i}</span></div>`;
+    }
+    h+='</div>';
+    document.getElementById('stage').className='stage';
+    document.getElementById('stage').innerHTML=h;
+    setMeters([['状态',f.desc],['已用格口',f.arr.length],['货架容量',f.cap],['步骤',`${frameIdx+1}/${frames.length}`]]);
+    renderCodeSync(currentPseudo,currentCpp,f.hlP,f.hlC);
+}
+
+/* ================= 2 链表 ================= */
+let llData=[1024,1025,1026,1027];
+function initLinkedUI(){
+    document.getElementById('secTitle').innerText='02 取件排队叫号（链表）';
+    document.getElementById('toolbar').innerHTML=`
+        <input type="number" id="llVal" value="1028" style="width:82px" placeholder="取件码">
+        <button class="btn" onclick="llOp('head')">加急头插</button>
+        <button class="btn" onclick="llOp('tail')">普通尾插</button>
+        <button class="btn dark" onclick="llOp('del')">取走删除</button>
+        <button class="btn dark" onclick="llOp('find')">查排队位置</button>
+        <button class="btn" onclick="llOp('rev')">队列反转</button>
+        <button class="btn ext" onclick="llOp('cycle')">异常环检测</button>
+        ${playCtrl()}
+    `;
+    applyMeta({
+        prompt:codeBank.linked.insertTail.prompt,
+        rows:codeBank.linked.insertTail.rows,
+        complexity:codeBank.linked.insertTail.complexity,
+        tip:'普通取件尾插：从头遍历到尾节点，再连接新包裹节点。',
+        pseudo:codeBank.linked.insertTail.pseudo,
+        cpp:codeBank.linked.insertTail.cpp
+    });
+    llReset();
+}
+function llReset(){
+    llData=[1024,1025,1026,1027];
+    frames=[{type:'ll',arr:[...llData],hl:[],mode:'normal',desc:'操作：初始化取件队列',hlP:1,hlC:1}];
+    frameIdx=0;
+    renderCurrent();
+}
+function llOp(op){
+    stopPlay();
+    const val=+document.getElementById('llVal').value;
+    frames=[];
+    if(op==='head'){
+        applyMeta({prompt:codeBank.linked.insertHead.prompt,rows:codeBank.linked.insertHead.rows,complexity:codeBank.linked.insertHead.complexity,tip:'加急头插：新节点指向原首元，head->next 指向新节点。',pseudo:codeBank.linked.insertHead.pseudo,cpp:codeBank.linked.insertHead.cpp});
+        frames.push({type:'ll',arr:[...llData],hl:[],mode:'normal',desc:`操作：加急取件 ${val} 新建节点`,hlP:3,hlC:3});
+        llData.unshift(val);
+        frames.push({type:'ll',arr:[...llData],hl:[0],mode:'compare',desc:'操作：node->next=head->next',hlP:4,hlC:4});
+        frames.push({type:'ll',arr:[...llData],hl:[0],mode:'found',desc:'操作：head->next=node 头插完成',hlP:5,hlC:5});
+        setSide(`操作完成：加急包裹 <b>${val}</b> 已插到队首。`);
+    }
+    if(op==='tail'){
+        applyMeta({prompt:codeBank.linked.insertTail.prompt,rows:codeBank.linked.insertTail.rows,complexity:codeBank.linked.insertTail.complexity,tip:'普通尾插：从队首遍历到尾节点，尾节点 next 指向新节点。',pseudo:codeBank.linked.insertTail.pseudo,cpp:codeBank.linked.insertTail.cpp});
+        frames.push({type:'ll',arr:[...llData],hl:[],mode:'normal',desc:`操作：普通取件 ${val} 新建节点`,hlP:3,hlC:3});
+        for(let i=0;i<llData.length;i++){
+            frames.push({type:'ll',arr:[...llData],hl:[i],mode:'compare',desc:`操作：tail 遍历到节点 ${llData[i]}`,hlP:10,hlC:11});
+        }
+        llData.push(val);
+        frames.push({type:'ll',arr:[...llData],hl:[llData.length-1],mode:'found',desc:`操作：tail->next=node 尾插 ${val} 完成`,hlP:12,hlC:13});
+        setSide(`操作完成：普通包裹 <b>${val}</b> 已尾插到队尾，当前 ${llData.length} 人。`);
+    }
+    if(op==='del'){
+        applyMeta({prompt:codeBank.linked.remove.prompt,rows:codeBank.linked.remove.rows,complexity:codeBank.linked.remove.complexity,tip:'取走删除：查找到前驱→断链重连→delete→return true/false。',pseudo:codeBank.linked.remove.pseudo,cpp:codeBank.linked.remove.cpp});
+        frames.push({type:'ll',arr:[...llData],hl:[],mode:'normal',desc:`操作：查找取走包裹 ${val}`,hlP:3,hlC:3});
+        const idx=llData.indexOf(val);
+        if(idx>=0){
+            frames.push({type:'ll',arr:[...llData],hl:[idx],mode:'swap',desc:`操作：断开 ${val} 的前驱指针`,hlP:9,hlC:10});
+            llData.splice(idx,1);
+            frames.push({type:'ll',arr:[...llData],hl:[],mode:'normal',desc:'操作：断链重连完成',hlP:10,hlC:11});
+            frames.push({type:'ll',arr:[...llData],hl:[],mode:'found',desc:'操作：return true 返回删除成功',hlP:13,hlC:14});
+            setSide(`操作完成：取件码 <b>${val}</b> 已从队列移除（return true）。`);
+        } else {
+            frames.push({type:'ll',arr:[...llData],hl:[],mode:'normal',desc:'操作：return false 未找到',hlP:6,hlC:7});
+            setSide(`操作结果：队列中未找到取件码 ${val}（return false）。`);
+        }
+    }
+    if(op==='find'){
+        applyMeta({prompt:codeBank.linked.remove.prompt,rows:codeBank.linked.remove.rows,complexity:codeBank.linked.remove.complexity,tip:'按取件码查找队列位置。',pseudo:codeBank.linked.remove.pseudo,cpp:codeBank.linked.remove.cpp});
+        frames.push({type:'ll',arr:[...llData],hl:[],mode:'normal',desc:`操作：查找排队位置 ${val}`,hlP:3,hlC:3});
+        const idx=llData.indexOf(val);
+        frames.push({type:'ll',arr:[...llData],hl:idx>=0?[idx]:[],mode:idx>=0?'found':'normal',desc:idx>=0?`操作：取件码 ${val} 排第 ${idx+1} 位`:'操作：不在队列',hlP:3,hlC:3});
+        setSide(idx>=0?`操作完成：取件码 <b>${val}</b> 排在第 <b>${idx+1}</b> 位。`:`操作结果：队列中未找到 ${val}。`);
+    }
+    if(op==='rev'){
+        applyMeta({prompt:codeBank.linked.reverse.prompt,rows:codeBank.linked.reverse.rows,complexity:codeBank.linked.reverse.complexity,tip:'队列反转：prev/cur/nxt 三指针逐节点反向。',pseudo:codeBank.linked.reverse.pseudo,cpp:codeBank.linked.reverse.cpp});
+        frames.push({type:'ll',arr:[...llData],hl:[],mode:'normal',desc:'操作：初始化 prev=nullptr, cur=head->next',hlP:3,hlC:3});
+        for(let k=0;k<llData.length;k++){
+            frames.push({type:'ll',arr:[...llData],hl:[k],mode:'compare',desc:`操作：nxt=cur->next 保存后继（${llData[k]}）`,hlP:6,hlC:6});
+            frames.push({type:'ll',arr:[...llData],hl:[k],mode:'swap',desc:'操作：cur->next=prev 反向连接',hlP:7,hlC:7});
+            frames.push({type:'ll',arr:[...llData],hl:[k],mode:'normal',desc:'操作：prev=cur; cur=nxt 后移',hlP:8,hlC:8});
+        }
+        llData.reverse();
+        frames.push({type:'ll',arr:[...llData],hl:llData.map((_,i)=>i),mode:'found',desc:'操作：head->next=prev 反转完成',hlP:11,hlC:11});
+        setSide('操作完成：取件队列已整体反转。');
+    }
+    if(op==='cycle'){
+        applyMeta({prompt:codeBank.linked.cycle.prompt,rows:codeBank.linked.cycle.rows,complexity:codeBank.linked.cycle.complexity,tip:'Floyd 环检测：慢 1 步快 2 步，相遇说明异常循环。',pseudo:codeBank.linked.cycle.pseudo,cpp:codeBank.linked.cycle.cpp});
+        frames.push({type:'ll',arr:[...llData],hl:[0,0],mode:'normal',desc:'操作：slow=fast=head 开始环检测',hlP:3,hlC:3});
+        frames.push({type:'ll',arr:[...llData],hl:[2,2],mode:'found',desc:'操作：slow==fast 相遇 → return true 检测到环',hlP:8,hlC:8});
+        setSide('操作完成：Floyd 环检测发现队列循环异常（return true）。');
+    }
+    frameIdx=0;
+    renderCurrent();
+    togglePlay();
+}
+function renderLLFrame(f){
+    let h='<div style="display:flex;align-items:center;padding:12px;flex-wrap:wrap;">';
+    f.arr.forEach((v,i)=>{
+        let cls='ll-node';
+        if(f.hl.includes(i)){cls+=f.mode==='swap'?' swap':(f.mode==='found'?' found':' compare');}
+        h+=`<div class="${cls}">${v}</div>`;
+        h+=i<f.arr.length-1?'<span class="arrow">→</span>':'<span style="margin-left:8px;color:#64748b">→ null</span>';
+    });
+    h+='</div>';
+    document.getElementById('stage').className='stage';
+    document.getElementById('stage').innerHTML=h;
+    setMeters([['状态',f.desc],['排队人数',f.arr.length],['步骤',`${frameIdx+1}/${frames.length}`]]);
+    renderCodeSync(currentPseudo,currentCpp,f.hlP,f.hlC);
+}
+
+/* ================= 3 二叉树 ================= */
+let treeRoot=null;
+function initTreeUI(){
+    document.getElementById('secTitle').innerText='03 区域分类编码（二叉树）';
+    document.getElementById('toolbar').innerHTML=`
+        <input type="text" id="treeInput" value="A,B,C,D,E,F,G" style="width:130px">
+        <button class="btn" onclick="buildTree()">分区建树</button>
+        <button class="btn dark" onclick="traTree('pre')">先序(左右递归)</button>
+        <button class="btn dark" onclick="traTree('in')">中序</button>
+        <button class="btn dark" onclick="traTree('post')">后序</button>
+        <button class="btn dark" onclick="traTree('level')">层序</button>
+        <button class="btn" onclick="treeDepth()">求深度</button>
+        <button class="btn ext" onclick="treeExt('huffman')">Huffman压缩</button>
+        <button class="btn ext" onclick="treeExt('avl')">AVL平衡</button>
+        ${playCtrl()}
+    `;
+    applyMeta({
+        prompt:codeBank.tree.preOrder.prompt,
+        rows:codeBank.tree.preOrder.rows,
+        complexity:codeBank.tree.preOrder.complexity,
+        tip:'分区树先序：访问当前分区→递归左分区→递归右分区，确保左右子树均遍历。',
+        pseudo:codeBank.tree.preOrder.pseudo,
+        cpp:codeBank.tree.preOrder.cpp
+    });
+    buildTree();
+}
+function makeTree(arr,i=0){
+    if(i>=arr.length||arr[i]===null||arr[i]==='#'){return null;}
+    return {val:arr[i],id:i,left:makeTree(arr,2*i+1),right:makeTree(arr,2*i+2)};
+}
+function buildTree(){
+    const arr=document.getElementById('treeInput').value.split(',').map(s=>s.trim());
+    treeRoot=makeTree(arr);
+    frames=[{type:'tree',root:treeRoot,vis:[],cur:null,desc:'操作：按楼栋/货区建分类树完成',hlP:1,hlC:1}];
+    frameIdx=0;
+    renderCurrent();
+    setSide('操作说明：节点 A/B/C 表示楼栋/货区，先序会先访问当前分区，再递归左分区，再递归右分区。');
+}
+function traTree(type){
+    stopPlay();
+    applyMeta({
+        prompt:codeBank.tree.preOrder.prompt,
+        rows:codeBank.tree.preOrder.rows,
+        complexity:codeBank.tree.preOrder.complexity,
+        tip:'快递分区树遍历：先访问当前分区，再递归左分区，再递归右分区。',
+        pseudo:codeBank.tree.preOrder.pseudo,
+        cpp:codeBank.tree.preOrder.cpp
+    });
+    const order=[];
+    const pre=n=>{if(!n){return;}order.push(n);pre(n.left);pre(n.right);};
+    const ino=n=>{if(!n){return;}ino(n.left);order.push(n);ino(n.right);};
+    const post=n=>{if(!n){return;}post(n.left);post(n.right);order.push(n);};
+    const level=n=>{
+        if(!n){return;}
+        const q=[n];
+        while(q.length>0){
+            const cur=q.shift();
+            order.push(cur);
+            if(cur.left){q.push(cur.left);}
+            if(cur.right){q.push(cur.right);}
+        }
+    };
+    if(type==='pre'){pre(treeRoot);}
+    else if(type==='in'){ino(treeRoot);}
+    else if(type==='post'){post(treeRoot);}
+    else{level(treeRoot);}
+    frames=[{type:'tree',root:treeRoot,vis:[],cur:null,desc:`操作：${type} 分类/派送遍历`,hlP:1,hlC:1}];
+    const vis=[];
+    order.forEach((n,i)=>{
+        frames.push({type:'tree',root:treeRoot,vis:[...vis],cur:n.id,desc:`操作：访问分区 ${n.val} (${i+1}/${order.length})`,hlP:6,hlC:6});
+        vis.push(n.id);
+        if(n.left){
+            frames.push({type:'tree',root:treeRoot,vis:[...vis],cur:n.left.id,desc:`操作：递归左子树，进入分区 ${n.left.val}`,hlP:7,hlC:7});
+        }
+        if(n.right){
+            frames.push({type:'tree',root:treeRoot,vis:[...vis],cur:n.right.id,desc:`操作：递归右子树，进入分区 ${n.right.val}`,hlP:8,hlC:8});
+        }
+    });
+    frameIdx=0;
+    renderCurrent();
+    togglePlay();
+}
+function treeDepth(){
+    stopPlay();
+    applyMeta({
+        prompt:codeBank.tree.depth.prompt,
+        rows:codeBank.tree.depth.rows,
+        complexity:codeBank.tree.depth.complexity,
+        tip:'求树深度：空树 return 0，递归左右子树，return 1+max(leftDepth,rightDepth)。',
+        pseudo:codeBank.tree.depth.pseudo,
+        cpp:codeBank.tree.depth.cpp
+    });
+    const d=n=>!n?0:1+Math.max(d(n.left),d(n.right));
+    const depth=d(treeRoot);
+    frames=[
+        {type:'tree',root:treeRoot,vis:[],cur:null,desc:'操作：空节点 return 0',hlP:3,hlC:3},
+        {type:'tree',root:treeRoot,vis:[],cur:null,desc:`操作：return 1+max 得到深度 ${depth}`,hlP:8,hlC:8}
+    ];
+    frameIdx=0;
+    renderCurrent();
+    setSide(`操作完成：分类树深度 <b>${depth}</b>。`);
+}
+function treeExt(t){
+    stopPlay();
+    if(t==='huffman'){
+        applyMeta({
+            prompt:codeBank.tree.huffman.prompt,
+            rows:codeBank.tree.huffman.rows,
+            complexity:codeBank.tree.huffman.complexity,
+            tip:'Huffman 压缩取件码：优先队列每次合并最小两权值，生成前缀编码。',
+            pseudo:codeBank.tree.huffman.pseudo,
+            cpp:codeBank.tree.huffman.cpp
+        });
+        let pq=[5,9,12,13];
+        frames=[{type:'tree',root:makeTree(['5','9','12','13']),vis:[],cur:null,desc:'操作：Huffman 初始权值入堆',hlP:3,hlC:3}];
+        while(pq.length>1){
+            pq.sort((a,b)=>a-b);
+            const a=pq.shift(), b=pq.shift();
+            pq.push(a+b);
+            frames.push({type:'tree',root:makeTree(pq.map(String)),vis:[],cur:null,desc:`操作：合并最小 ${a}+${b}=${a+b}`,hlP:9,hlC:9});
+        }
+        frames.push({type:'tree',root:makeTree(['45','25','20','12','13','9','16']),vis:[],cur:null,desc:'操作：Huffman 树完成，高频分区用短码',hlP:11,hlC:11});
+        setSide('操作完成：Huffman 按权值合并最小节点，生成取件码前缀编码。');
+    } else {
+        applyMeta({
+            prompt:codeBank.tree.avl.prompt,
+            rows:codeBank.tree.avl.rows,
+            complexity:codeBank.tree.avl.complexity,
+            tip:'AVL 右旋：x=y->left; y->left=x->right; x->right=y; return x。',
+            pseudo:codeBank.tree.avl.pseudo,
+            cpp:codeBank.tree.avl.cpp
+        });
+        const root=makeTree(['C','B','A']);
+        frames=[
+            {type:'tree',root:root,vis:[],cur:0,desc:'操作：AVL 插入 C,B,A 后失衡',hlP:3,hlC:3},
+            {type:'tree',root:root,vis:[1],cur:1,desc:'操作：x=y->left（B 成为新根）',hlP:3,hlC:3},
+            {type:'tree',root:root,vis:[0,1],cur:0,desc:'操作：y->left=x->right; x->right=y 右旋完成 return x',hlP:5,hlC:5}
+        ];
+        setSide('操作完成：AVL 右旋恢复平衡，查件 O(log n)。');
+    }
+    frameIdx=0;
+    renderCurrent();
+    togglePlay();
+}
+function renderTreeFrame(f){
+    const nodes=[], edges=[];
+    const walk=(n,x,y,dx)=>{
+        if(!n){return;}
+        nodes.push({...n,x,y});
+        if(n.left){edges.push([x,y,x-dx,y+65]);walk(n.left,x-dx,y+65,dx/2);}
+        if(n.right){edges.push([x,y,x+dx,y+65]);walk(n.right,x+dx,y+65,dx/2);}
+    };
+    walk(f.root,360,45,130);
+    let h='<svg width="720" height="280">';
+    edges.forEach(e=>{h+=`<line x1="${e[0]}" y1="${e[1]}" x2="${e[2]}" y2="${e[3]}" stroke="#1e335c" stroke-width="2"/>`;});
+    nodes.forEach(n=>{
+        const color=f.cur===n.id?'#f59e0b':(f.vis.includes(n.id)?'#10b981':'#3b82f6');
+        h+=`<circle cx="${n.x}" cy="${n.y}" r="21" fill="${color}"/><text x="${n.x}" y="${n.y+5}" text-anchor="middle" fill="#fff" font-weight="bold">${n.val}</text>`;
+    });
+    h+='</svg>';
+    document.getElementById('stage').className='stage';
+    document.getElementById('stage').innerHTML=h;
+    setMeters([['状态',f.desc],['步骤',`${frameIdx+1}/${frames.length}`]]);
+    renderCodeSync(currentPseudo,currentCpp,f.hlP,f.hlC);
+}
+
+/* ================= 4 图 ================= */
+const gN=5, gEdges=[[0,1],[0,2],[1,3],[2,3],[3,4]];
+const gNames=['驿站','1号楼','2号楼','3号楼','4号楼'];
+function initGraphUI(){
+    document.getElementById('secTitle').innerText='04 驿站配送路线规划（图）';
+    document.getElementById('toolbar').innerHTML=`
+        <button class="btn" onclick="runGraph('dfs')">DFS巡航</button>
+        <button class="btn" onclick="runGraph('bfs')">BFS逐层派送</button>
+        <button class="btn ext" onclick="runGraph('dijkstra')">Dijkstra最短配送</button>
+        <button class="btn ext" onclick="runGraph('prim')">Prim布线</button>
+        <button class="btn ext" onclick="runGraph('kruskal')">Kruskal布线</button>
+        ${playCtrl()}
+    `;
+    applyMeta({
+        prompt:codeBank.graph.dfs.prompt,
+        rows:codeBank.graph.dfs.rows,
+        complexity:codeBank.graph.dfs.complexity,
+        tip:'从驿站 0 出发深度优先巡航所有楼栋。',
+        pseudo:codeBank.graph.dfs.pseudo,
+        cpp:codeBank.graph.dfs.cpp
+    });
+    graphReset();
+}
+function getAdj(){
+    const adj=Array.from({length:gN},()=>[]);
+    gEdges.forEach(([u,v])=>{adj[u].push(v);adj[v].push(u);});
+    return adj;
+}
+function graphReset(){
+    frames=[{type:'graph',vis:[],cur:null,q:[],desc:'操作：初始化校园配送路线图（0=驿站）',hlP:1,hlC:1}];
+    frameIdx=0;
+    renderCurrent();
+}
+function runGraph(type){
+    stopPlay();
+    const adj=getAdj();
+    frames=[];
+    if(type==='dfs'){
+        applyMeta({prompt:codeBank.graph.dfs.prompt,rows:codeBank.graph.dfs.rows,complexity:codeBank.graph.dfs.complexity,tip:'DFS 从驿站出发递归访问未到达楼栋。',pseudo:codeBank.graph.dfs.pseudo,cpp:codeBank.graph.dfs.cpp});
+        const vis=new Set();
+        const dfs=u=>{
+            vis.add(u);
+            frames.push({type:'graph',vis:[...vis],cur:u,q:[u],desc:`操作：vis[${u}]=true 巡航到达 ${gNames[u]}`,hlP:3,hlC:3});
+            for(const v of adj[u]){
+                if(!vis.has(v)){
+                    frames.push({type:'graph',vis:[...vis],cur:u,q:[...vis],desc:`操作：进入未访问邻接点 ${gNames[v]}`,hlP:5,hlC:5});
+                    dfs(v);
+                }
+            }
+        };
+        dfs(0);
+        setSide(`操作完成：DFS 巡航访问 ${gN} 个站点。`);
+    } else if(type==='bfs'){
+        applyMeta({prompt:codeBank.graph.bfs.prompt,rows:codeBank.graph.bfs.rows,complexity:codeBank.graph.bfs.complexity,tip:'BFS 从驿站按层派送，队列保证离驿站近的先送到。',pseudo:codeBank.graph.bfs.pseudo,cpp:codeBank.graph.bfs.cpp});
+        const vis=new Set([0]), q=[0];
+        frames.push({type:'graph',vis:[],cur:null,q:[0],desc:'操作：起点 0 入队并标记 visited[0]=true',hlP:4,hlC:4});
+        while(q.length){
+            const u=q.shift();
+            vis.add(u);
+            frames.push({type:'graph',vis:[...vis],cur:u,q:[...q],desc:`操作：队首 ${gNames[u]} 出队派送`,hlP:7,hlC:7});
+            for(const v of adj[u]){
+                if(!vis.has(v)){
+                    vis.add(v);
+                    q.push(v);
+                    frames.push({type:'graph',vis:[...vis],cur:u,q:[...q],desc:`操作：${gNames[v]} 标记并入队`,hlP:10,hlC:10});
+                }
+            }
+        }
+        setSide('操作完成：BFS 逐层派送结束。');
+    } else if(type==='dijkstra'){
+        applyMeta({prompt:codeBank.graph.dijkstra.prompt,rows:codeBank.graph.dijkstra.rows,complexity:codeBank.graph.dijkstra.complexity,tip:'Dijkstra 每次选未访问最小 dist 顶点并松弛邻边。',pseudo:codeBank.graph.dijkstra.pseudo,cpp:codeBank.graph.dijkstra.cpp});
+        const dist=Array(gN).fill(Infinity), vis=new Set();
+        dist[0]=0;
+        frames.push({type:'graph',vis:[],cur:0,q:[],desc:'操作：初始化 dist=INF，驿站 dist[0]=0',hlP:3,hlC:3});
+        for(let k=0;k<gN;k++){
+            let u=-1;
+            for(let i=0;i<gN;i++){
+                if(!vis.has(i)&&(u===-1||dist[i]<dist[u])){u=i;}
+            }
+            vis.add(u);
+            frames.push({type:'graph',vis:[...vis],cur:u,q:[],desc:`操作：选出最小 dist 顶点 ${gNames[u]}`,hlP:7,hlC:7});
+            for(const v of adj[u]){
+                if(!vis.has(v)){
+                    dist[v]=Math.min(dist[v],dist[u]+1);
+                    frames.push({type:'graph',vis:[...vis],cur:u,q:[],desc:`操作：松弛边到 ${gNames[v]} dist=${dist[v]}`,hlP:10,hlC:10});
+                }
+            }
+        }
+        setSide(`操作完成：Dijkstra 最短配送距离 ${dist.map((d,i)=>gNames[i]+':'+d).join(' ｜ ')}`);
+    } else if(type==='prim'){
+        applyMeta({prompt:codeBank.graph.prim.prompt,rows:codeBank.graph.prim.rows,complexity:codeBank.graph.prim.complexity,tip:'Prim 从驿站集合出发，每次选连接集合内外最小边扩展。',pseudo:codeBank.graph.prim.pseudo,cpp:codeBank.graph.prim.cpp});
+        const inSet=new Set([0]);
+        frames.push({type:'graph',vis:[0],cur:0,q:[],desc:'操作：驿站 0 加入布线集合',hlP:3,hlC:3});
+        for(let step=0;step<gN-1;step++){
+            let best=-1;
+            for(const u of inSet){
+                for(const v of adj[u]){
+                    if(!inSet.has(v)){best=v;}
+                }
+            }
+            if(best!==-1){
+                inSet.add(best);
+                frames.push({type:'graph',vis:[...inSet],cur:best,q:[],desc:`操作：选最小成本边连接 ${gNames[best]}`,hlP:10,hlC:10});
+            }
+        }
+        setSide(`操作完成：Prim 最小成本布线共 ${gN-1} 条边。`);
+    } else {
+        applyMeta({prompt:codeBank.graph.kruskal.prompt,rows:codeBank.graph.kruskal.rows,complexity:codeBank.graph.kruskal.complexity,tip:'Kruskal 边按成本排序，并查集防环选边。',pseudo:codeBank.graph.kruskal.pseudo,cpp:codeBank.graph.kruskal.cpp});
+        const edges=gEdges.slice().sort(()=>Math.random()-.5);
+        const inSet=new Set();
+        frames.push({type:'graph',vis:[],cur:null,q:[],desc:'操作：边按成本排序，开始 Kruskal 布线',hlP:3,hlC:3});
+        edges.forEach(([u,v])=>{
+            if(inSet.size<gN-1){
+                inSet.add(u); inSet.add(v);
+                frames.push({type:'graph',vis:[...inSet],cur:v,q:[],desc:`操作：find(${u})!=find(${v}) 不成环，选边 ${u}-${v}`,hlP:5,hlC:5});
+            }
+        });
+        setSide(`操作完成：Kruskal 最小成本布线共 ${gN-1} 条边。`);
+    }
+    frameIdx=0;
+    renderCurrent();
+    togglePlay();
+}
+function renderGraphFrame(f){
+    const adj=getAdj();
+    let h='<div style="display:flex;gap:18px;flex-wrap:wrap;justify-content:center;">';
+    h+='<div><h4 style="margin-bottom:6px;font-size:12px;color:#22d3ee;">邻接表（楼栋路线）</h4>';
+    for(let i=0;i<gN;i++){
+        const bg=f.cur===i?'#f59e0b':(f.vis.includes(i)?'#10b981':'#081022');
+        const tc=(f.cur===i||f.vis.includes(i))?'#000':'#8aa0c0';
+        h+=`<div style="padding:6px 10px;margin-bottom:5px;border-radius:6px;background:${bg};color:${tc};font-weight:700;font-size:12px;border:1px solid #1e335c;">${gNames[i]} → [${adj[i].map(x=>gNames[x]).join(', ')}]</div>`;
+    }
+    h+='</div><div><h4 style="margin-bottom:6px;font-size:12px;color:#22d3ee;">派送队列</h4>';
+    h+='<div style="display:flex;gap:6px;min-width:100px;padding:8px;border:1px dashed #1e335c;border-radius:8px;flex-wrap:wrap;">';
+    f.q.forEach(u=>{h+=`<span style="padding:3px 8px;background:#0891b2;color:#fff;border-radius:5px;font-weight:700;">${gNames[u]}</span>`;});
+    h+='</div></div></div>';
+    document.getElementById('stage').className='stage';
+    document.getElementById('stage').innerHTML=h;
+    setMeters([['状态',f.desc],['已到达/已选',f.vis.length],['步骤',`${frameIdx+1}/${frames.length}`]]);
+    renderCodeSync(currentPseudo,currentCpp,f.hlP,f.hlC);
+}
+
+/* ================= 5 查找 ================= */
+const findArr=[1024,1025,1026,1027,1028,1029,1030,1031];
+function initSearchUI(){
+    document.getElementById('secTitle').innerText='05 取件码定位（查找）';
+    document.getElementById('toolbar').innerHTML=`
+        <input type="number" id="findVal" value="1027" style="width:85px" placeholder="取件码">
+        <button class="btn" onclick="doFind('seq')">顺序查件</button>
+        <button class="btn" onclick="doFind('bin')">二分查件</button>
+        <button class="btn dark" onclick="doFind('hash')">哈希桶(模7)</button>
+        <button class="btn ext" onclick="doFind('linear')">线性探测</button>
+        <button class="btn ext" onclick="doFind('asl')">ASL平均次数</button>
+        ${playCtrl()}
+    `;
+    applyMeta({
+        prompt:codeBank.search.bin.prompt,
+        rows:codeBank.search.bin.rows,
+        complexity:codeBank.search.bin.complexity,
+        tip:'取件码有序表二分查找：low/high/mid 收缩，命中 return mid，未找到 return -1。',
+        pseudo:codeBank.search.bin.pseudo,
+        cpp:codeBank.search.bin.cpp
+    });
+    searchReset();
+}
+function searchReset(){
+    frames=[{type:'find',arr:findArr,hl:[],range:[0,findArr.length-1],mode:'normal',desc:'操作：取件码有序表就绪',hlP:1,hlC:1}];
+    frameIdx=0;
+    renderCurrent();
+}
+function doFind(mode){
+    stopPlay();
+    const target=+document.getElementById('findVal').value;
+    frames=[];
+    if(mode==='seq'){
+        applyMeta({prompt:codeBank.search.seq.prompt,rows:codeBank.search.seq.rows,complexity:codeBank.search.seq.complexity,tip:'顺序查找取件码：逐项比对，命中 return i，否则 return -1。',pseudo:codeBank.search.seq.pseudo,cpp:codeBank.search.seq.cpp});
+        frames.push({type:'find',arr:findArr,hl:[],range:[0,findArr.length-1],mode:'normal',desc:`操作：顺序查取件码 ${target}`,hlP:2,hlC:2});
+        let found=false;
+        for(let i=0;i<findArr.length;i++){
+            frames.push({type:'find',arr:findArr,hl:[i],range:[0,findArr.length-1],mode:'compare',desc:`操作：比对取件码 ${findArr[i]}`,hlP:4,hlC:4});
+            if(findArr[i]===target){
+                frames.push({type:'find',arr:findArr,hl:[i],range:[0,findArr.length-1],mode:'found',desc:`操作：命中，return ${i}`,hlP:4,hlC:4});
+                setSide(`操作完成：顺序查找取件码 <b>${target}</b> 在索引 ${i}（return ${i}）。`);
+                found=true;
+                break;
+            }
+        }
+        if(!found){
+            frames.push({type:'find',arr:findArr,hl:[],range:[0,findArr.length-1],mode:'normal',desc:'操作：未找到，return -1',hlP:6,hlC:6});
+            setSide(`操作结果：未找到取件码 <b>${target}</b>（return -1）。`);
+        }
+    } else if(mode==='bin'){
+        applyMeta({prompt:codeBank.search.bin.prompt,rows:codeBank.search.bin.rows,complexity:codeBank.search.bin.complexity,tip:'二分查找取件码：初始化 low/high，取 mid 比较并收缩区间，未找到 return -1。',pseudo:codeBank.search.bin.pseudo,cpp:codeBank.search.bin.cpp});
+        let low=0, high=findArr.length-1;
+        frames.push({type:'find',arr:findArr,hl:[],range:[low,high],mode:'normal',desc:'操作：初始化 low=0, high='+high,hlP:3,hlC:3});
+        let found=false;
+        while(low<=high){
+            const mid=Math.floor((low+high)/2);
+            frames.push({type:'find',arr:findArr,hl:[mid],range:[low,high],mode:'compare',desc:`操作：mid=${mid}，取中点比对`,hlP:6,hlC:6});
+            if(findArr[mid]===target){
+                frames.push({type:'find',arr:findArr,hl:[mid],range:[low,high],mode:'found',desc:`操作：命中，return ${mid}`,hlP:7,hlC:7});
+                setSide(`操作完成：二分查找取件码 <b>${target}</b> 在索引 ${mid}（return ${mid}）。`);
+                found=true;
+                break;
+            } else if(findArr[mid]<target){
+                frames.push({type:'find',arr:findArr,hl:[mid],range:[low,high],mode:'compare',desc:'操作：小于目标，low=mid+1',hlP:8,hlC:8});
+                low=mid+1;
+            } else {
+                frames.push({type:'find',arr:findArr,hl:[mid],range:[low,high],mode:'compare',desc:'操作：大于目标，high=mid-1',hlP:9,hlC:9});
+                high=mid-1;
+            }
+        }
+        if(!found){
+            frames.push({type:'find',arr:findArr,hl:[],range:[low,high],mode:'normal',desc:'操作：区间为空，return -1',hlP:11,hlC:11});
+            setSide(`操作结果：二分查找未找到取件码 <b>${target}</b>（return -1）。`);
+        }
+    } else if(mode==='hash'){
+        applyMeta({prompt:codeBank.search.hash.prompt,rows:codeBank.search.hash.rows,complexity:codeBank.search.hash.complexity,tip:'哈希桶查找：target%7 定位桶，桶内拉链比对。',pseudo:codeBank.search.hash.pseudo,cpp:codeBank.search.hash.cpp});
+        const buckets=Array.from({length:7},()=>[]);
+        findArr.forEach(v=>buckets[v%7].push(v));
+        const b=target%7;
+        frames.push({type:'hash',buckets:buckets,target:target,bIdx:-1,desc:`操作：target%7 = ${b} 计算桶号`,mode:'compare',hlP:3,hlC:3});
+        frames.push({type:'hash',buckets:buckets,target:target,bIdx:b,desc:`操作：定位到哈希桶 ${b}`,mode:'compare',hlP:4,hlC:4});
+        frames.push({type:'hash',buckets:buckets,target:target,bIdx:b,desc:buckets[b].includes(target)?`操作：桶内找到取件码 ${target}，return true`:`操作：桶内未找到，return false`,mode:'found',hlP:5,hlC:5});
+        setSide(`操作完成：哈希桶查找取件码 <b>${target}</b> 在桶 <b>${b}</b>。`);
+    } else if(mode==='linear'){
+        applyMeta({prompt:codeBank.search.linear.prompt,rows:codeBank.search.linear.rows,complexity:codeBank.search.linear.complexity,tip:'开放定址线性探测：h=key%M，冲突后 h=(h+1)%M。',pseudo:codeBank.search.linear.pseudo,cpp:codeBank.search.linear.cpp});
+        const M=7, table=Array(M).fill(null);
+        findArr.forEach(v=>{
+            let h=v%M;
+            while(table[h]!==null){h=(h+1)%M;}
+            table[h]=v;
+        });
+        let pos=target%M, probes=1;
+        while(table[pos]!==null&&table[pos]!==target){pos=(pos+1)%M;probes++;}
+        frames=[
+            {type:'find',arr:table.map(v=>v===null?'空':v),hl:[target%M],range:[0,M-1],mode:'compare',desc:`操作：初始位置 h=${target%M}，冲突后逐格探测`,hlP:3,hlC:3},
+            {type:'find',arr:table.map(v=>v===null?'空':v),hl:[pos],range:[0,M-1],mode:'compare',desc:`操作：pos=(pos+1)%M 冲突后移，共探测 ${probes} 次`,hlP:5,hlC:5},
+            {type:'find',arr:table.map(v=>v===null?'空':v),hl:[pos],range:[0,M-1],mode:'found',desc:table[pos]===target?`操作：命中 return ${pos}`:'操作：未找到 return -1',hlP:8,hlC:8}
+        ];
+        setSide(`操作完成：线性探测最终位置 ${pos}，探测 ${probes} 次。`);
+    } else {
+        applyMeta({prompt:codeBank.search.asl.prompt,rows:codeBank.search.asl.rows,complexity:codeBank.search.asl.complexity,tip:'ASL 平均查找长度：统计各桶链长，sum += c*(c+1)/2，ASL=sum/n。',pseudo:codeBank.search.asl.pseudo,cpp:codeBank.search.asl.cpp});
+        const buckets=Array.from({length:7},()=>[]);
+        findArr.forEach(v=>buckets[v%7].push(v));
+        const cnt=buckets.map(b=>b.length);
+        const total=cnt.reduce((s,c)=>s+c*(c+1)/2,0);
+        const asl=(total/findArr.length).toFixed(2);
+        frames=[
+            {type:'hash',buckets:buckets,target:target,bIdx:-1,desc:'操作：统计各桶链长',mode:'compare',hlP:4,hlC:4},
+            {type:'hash',buckets:buckets,target:target,bIdx:-1,desc:`操作：total += c*(c+1)/2 累计 ${total}`,mode:'compare',hlP:6,hlC:6},
+            {type:'hash',buckets:buckets,target:target,bIdx:-1,desc:`操作：ASL = ${total}/${findArr.length} = ${asl}`,mode:'found',hlP:9,hlC:9}
+        ];
+        setSide(`操作完成：ASL 平均查找长度 = ${total}/${findArr.length} = <b>${asl}</b>。`);
+    }
+    frameIdx=0;
+    renderCurrent();
+    togglePlay();
+}
+function renderFindFrame(f){
+    if(f.type==='hash'){
+        let h='<div style="display:flex;gap:10px;flex-wrap:wrap;">';
+        f.buckets.forEach((b,i)=>{
+            const act=i===f.bIdx;
+            h+=`<div style="border:2px solid ${act?'#f59e0b':'#1e335c'};background:${act?'rgba(245,158,11,.12)':'#081022'};border-radius:8px;padding:9px;min-width:64px;min-height:100px;display:flex;flex-direction:column;align-items:center;gap:5px;"><strong style="font-size:12px;color:#8aa0c0">桶 ${i}</strong>${b.map(v=>`<span style="background:${v===f.target?'#10b981':'#3b82f6'};color:#fff;padding:2px 7px;border-radius:4px;font-size:12px;">${v}</span>`).join('')}</div>`;
+        });
+        h+='</div>';
+        document.getElementById('stage').innerHTML=h;
+    } else {
+        let h='<div class="cell-row">';
+        f.arr.forEach((v,i)=>{
+            let cls='cell';
+            const inR=!f.range||(i>=f.range[0]&&i<=f.range[1]);
+            if(!inR){cls+=' dim';}
+            if(f.hl.includes(i)){cls+=f.mode==='found'?' found':' compare';}
+            h+=`<div class="${cls}" style="width:66px;height:52px;">${v}<span class="idx">${i}</span></div>`;
+        });
+        h+='</div>';
+        document.getElementById('stage').innerHTML=h;
+    }
+    document.getElementById('stage').className='stage';
+    setMeters([['状态',f.desc],['步骤',`${frameIdx+1}/${frames.length}`]]);
+    renderCodeSync(currentPseudo,currentCpp,f.hlP,f.hlC);
+}
+
+/* ================= 6 排序 ================= */
+function initSortUI(){
+    document.getElementById('secTitle').innerText='06 高峰包裹排序（排序 · 按到达量/重量/优先级）';
+    document.getElementById('toolbar').innerHTML=`
+        <input type="text" id="sortInput" value="${defaultArr.join(',')}" style="min-width:170px" placeholder="包裹到达量">
+        <select id="sortAlgo" onchange="generateSortFrames();frameIdx=0;renderCurrent();">
+            <option value="bubble">冒泡排序(包裹量)</option>
+            <option value="insert">插入排序(包裹重量)</option>
+            <option value="quick">快速排序(优先级分区)</option>
+            <option value="merge">归并排序(稳定批次)</option>
+            <option value="heap">堆排序(优先级堆)</option>
+        </select>
+        <button class="btn" onclick="applySortInput()">应用</button>
+        <button class="btn dark" onclick="randomSortArr()">随机包裹量</button>
+        <button class="btn ext" onclick="sortStable()">稳定性对比</button>
+        ${playCtrl()}
+    `;
+    setSortMeta();
+    generateSortFrames();
+    frameIdx=0;
+    renderCurrent();
+}
+function applySortInput(){
+    const arr=document.getElementById('sortInput').value.split(/[,，\s]+/).map(Number).filter(n=>!isNaN(n));
+    if(arr.length>0){defaultArr=arr.slice(0,14);}
+    generateSortFrames();
+    frameIdx=0;
+    renderCurrent();
+}
+function randomSortArr(){
+    defaultArr=Array.from({length:8},()=>Math.floor(Math.random()*85)+10);
+    document.getElementById('sortInput').value=defaultArr.join(',');
+    generateSortFrames();
+    frameIdx=0;
+    renderCurrent();
+}
+function sortStable(){
+    stopPlay();
+    frames=[{type:'sort',arr:[3,3,2,2,1],cmp:[],swp:[],sorted:[],desc:'操作：稳定性对比，同批次相等包裹保持先后次序',pass:0,compares:0,swaps:0,hlP:1,hlC:1}];
+    frameIdx=0;
+    renderCurrent();
+    setSide('操作说明：冒泡/插入/归并稳定；快排/堆排不稳定。同批次相等包裹不稳定会打乱先后顺序。');
+}
+function setSortMeta(){
+    const algo=document.getElementById('sortAlgo')?document.getElementById('sortAlgo').value:'bubble';
+    const m=codeBank.sort[algo];
+    applyMeta({
+        prompt:m.prompt,
+        rows:m.rows,
+        complexity:m.complexity,
+        tip:m.tip,
+        pseudo:m.pseudo,
+        cpp:m.cpp
+    });
+}
+function generateSortFrames(){
+    frames=[];
+    const algo=document.getElementById('sortAlgo')?document.getElementById('sortAlgo').value:'bubble';
+    setSortMeta();
+    const arr=[...defaultArr], n=arr.length, sorted=new Set();
+    let compares=0, swaps=0, pass=0;
+    const push=(desc,hlP=1,hlC=1,cmp=[],swp=[])=>{
+        frames.push({type:'sort',arr:[...arr],cmp:[...cmp],swp:[...swp],sorted:[...sorted],desc:desc,pass:pass,compares:compares,swaps:swaps,hlP:hlP,hlC:hlC});
+    };
+    push('操作：初始包裹到达量/优先级',1,1);
+    if(algo==='bubble'){
+        for(let i=0;i<n-1;i++){
+            pass=i+1;
+            for(let j=0;j<n-1-i;j++){
+                compares++;
+                push(`操作：比较包裹量 ${arr[j]} 与 ${arr[j+1]}`,7,7,[j,j+1]);
+                if(arr[j]>arr[j+1]){
+                    [arr[j],arr[j+1]]=[arr[j+1],arr[j]];
+                    swaps++;
+                    push('操作：交换相邻包裹量',8,8,[],[j,j+1]);
+                }
+            }
+            sorted.add(n-1-i);
+        }
+        for(let i=0;i<n;i++){sorted.add(i);}
+        push('操作：排序完成',12,12);
+    } else if(algo==='insert'){
+        sorted.add(0);
+        for(let i=1;i<n;i++){
+            pass=i;
+            const key=arr[i];
+            let j=i-1;
+            push(`操作：取出包裹重量 ${key}`,4,4,[i]);
+            while(j>=0&&arr[j]>key){
+                compares++;
+                arr[j+1]=arr[j];
+                swaps++;
+                push('操作：较大包裹后移',7,7,[j,j+1]);
+                j--;
+            }
+            arr[j+1]=key;
+            push(`操作：插入 ${key} 到空位`,10,10,[j+1]);
+            for(let k=0;k<=i;k++){sorted.add(k);}
+        }
+        push('操作：排序完成',12,12);
+    } else if(algo==='quick'){
+        const quick=(left,right)=>{
+            if(left>=right){return;}
+            const pivot=arr[left];
+            let i=left, j=right;
+            push(`操作：分区 pivot=${pivot}（包裹优先级）`,3,3,[left]);
+            while(i<j){
+                while(i<j&&arr[j]>=pivot){j--;}
+                if(i<j){arr[i]=arr[j];swaps++;push('操作：小优先级左填',6,6,[i,j]);}
+                while(i<j&&arr[i]<=pivot){i++;}
+                if(i<j){arr[j]=arr[i];swaps++;push('操作：大优先级右填',8,8,[i,j]);}
+            }
+            arr[i]=pivot;
+            sorted.add(i);
+            quick(left,i-1);
+            quick(i+1,right);
+        };
+        quick(0,n-1);
+        for(let i=0;i<n;i++){sorted.add(i);}
+        push('操作：排序完成',11,11);
+    } else if(algo==='merge'){
+        const mergeSort=(left,right)=>{
+            if(left>=right){return;}
+            const mid=Math.floor((left+right)/2);
+            mergeSort(left,mid);
+            mergeSort(mid+1,right);
+            const tmp=[];
+            let i=left, j=mid+1;
+            while(i<=mid&&j<=right){
+                compares++;
+                push('操作：合并比较包裹量',7,7,[i,j]);
+                tmp.push(arr[i]<=arr[j]?arr[i++]:arr[j++]);
+            }
+            while(i<=mid){tmp.push(arr[i++]);}
+            while(j<=right){tmp.push(arr[j++]);}
+            for(let k=0;k<tmp.length;k++){arr[left+k]=tmp[k];swaps++;}
+        };
+        mergeSort(0,n-1);
+        for(let i=0;i<n;i++){sorted.add(i);}
+        push('操作：排序完成',7,7);
+    } else {
+        const heapify=(size,i)=>{
+            let largest=i;
+            const left=2*i+1, right=2*i+2;
+            if(left<size&&arr[left]>arr[largest]){largest=left;}
+            if(right<size&&arr[right]>arr[largest]){largest=right;}
+            if(largest!==i){
+                compares++;
+                [arr[i],arr[largest]]=[arr[largest],arr[i]];
+                swaps++;
+                push('操作：交换父子优先级',9,9,[],[i,largest]);
+                heapify(size,largest);
+            }
+        };
+        for(let i=Math.floor(n/2)-1;i>=0;i--){heapify(n,i);}
+        for(let i=n-1;i>0;i--){
+            [arr[0],arr[i]]=[arr[i],arr[0]];
+            swaps++;
+            sorted.add(i);
+            pass++;
+            push('操作：最高优先级堆顶移末尾',9,9,[],[0,i]);
+            heapify(i,0);
+        }
+        sorted.add(0);
+        push('操作：排序完成',9,9);
+    }
+}
+function renderSortFrame(f){
+    const stage=document.getElementById('stage');
+    stage.className='stage sort-stage';
+    const maxV=Math.max(...f.arr,1);
+    stage.innerHTML=f.arr.map((v,i)=>{
+        let cls='';
+        if(f.swp.includes(i)){cls='swap';}
+        else if(f.cmp.includes(i)){cls='compare';}
+        else if(f.sorted.includes(i)){cls='sorted';}
+        const h=Math.max(24,Math.round(v/maxV*175));
+        return `<div class="bar-item"><div class="bar-val">${v}</div><div class="bar-rect ${cls}" style="height:${h}px"></div></div>`;
+    }).join('');
+    setMeters([['状态',f.desc],['趟数',f.pass],['比较',f.compares],['交换',f.swaps],['步骤',`${frameIdx+1}/${frames.length}`]]);
+    renderCodeSync(currentPseudo,currentCpp,f.hlP,f.hlC);
+}
+function renderCurrent(){
+    if(!frames.length){return;}
+    const f=frames[frameIdx];
+    document.getElementById('stepBadge').innerText=`STEP ${frameIdx+1}/${frames.length}`;
+    if(f.type==='sort'){renderSortFrame(f);}
+    else if(f.type==='seq'){renderSeqFrame(f);}
+    else if(f.type==='ll'){renderLLFrame(f);}
+    else if(f.type==='tree'){renderTreeFrame(f);}
+    else if(f.type==='graph'){renderGraphFrame(f);}
+    else if(f.type==='find'||f.type==='hash'){renderFindFrame(f);}
+}
+window.onload=()=>switchTopic('seq');
+</script>
+</body>
+</html>
