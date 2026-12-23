@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>校园快递驿站 · 取快递科技可视化系统（全同步增强版 · C++）</title>
+<title>校园快递驿站 · 取快递科技可视化系统（全面增强版 · C++）</title>
 <style>
     :root{
         --bg:#050814;
@@ -57,6 +57,7 @@
         color:transparent;
     }
     .topbar p{font-size:12px;color:var(--sub);margin-top:4px;}
+    .top-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
     .badge{
         font-size:12px;color:var(--cyan);border:1px solid var(--cyan);
         border-radius:999px;padding:4px 12px;background:rgba(34,211,238,.08);
@@ -69,6 +70,14 @@
         font-size:11.5px;color:var(--cyan);border:1px solid var(--line);
         border-radius:999px;padding:4px 10px;background:var(--panel);
     }
+    .dashboard{
+        display:grid;grid-template-columns:repeat(6,1fr);gap:8px;
+        padding:10px 20px;background:#081022;border-bottom:1px solid var(--line);
+    }
+    @media(max-width:900px){.dashboard{grid-template-columns:repeat(3,1fr);}}
+    .dash-item{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px;}
+    .dash-item .k{font-size:10.5px;color:var(--sub);}
+    .dash-item .v{font-size:13px;color:var(--cyan);font-weight:700;margin-top:2px;}
     .tabs{
         display:flex;flex-wrap:wrap;gap:7px;padding:9px 20px;
         background:#0b1428;border-bottom:1px solid var(--line);
@@ -83,19 +92,13 @@
         border-color:var(--cyan);color:#fff;
     }
     .split{
-        display:grid;
-        grid-template-columns:1fr 1.15fr;
-        gap:14px;
-        padding:12px 20px 20px;
-        align-items:start;
+        display:grid;grid-template-columns:1fr 1.15fr;gap:14px;
+        padding:12px 20px 20px;align-items:start;
     }
     @media(max-width:1120px){.split{grid-template-columns:1fr;}}
     .card{
         background:linear-gradient(180deg,var(--panel),var(--panel2));
-        border:1px solid var(--line);
-        border-radius:10px;
-        margin-bottom:12px;
-        overflow:hidden;
+        border:1px solid var(--line);border-radius:10px;margin-bottom:12px;overflow:hidden;
     }
     .card-head{
         background:#0a1327;border-bottom:1px solid var(--line);
@@ -115,6 +118,7 @@
     .btn.dark{background:#334155;}
     .btn.light{background:#1b2944;color:var(--text);border:1px solid var(--line);}
     .btn.ext{background:linear-gradient(135deg,#7c3aed,#a855f7);}
+    .btn.green{background:linear-gradient(135deg,#059669,#10b981);}
     .playbar{
         display:flex;flex-wrap:wrap;gap:6px;align-items:center;
         margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);
@@ -135,9 +139,13 @@
         margin-top:8px;background:rgba(16,185,129,.08);border-left:4px solid var(--green);
         padding:8px 11px;border-radius:6px;font-size:12px;color:#a7f3d0;line-height:1.55;
     }
+    .result-box{
+        margin-top:8px;background:rgba(168,85,247,.08);border-left:4px solid var(--purple);
+        padding:8px 11px;border-radius:6px;font-size:12px;color:#e9d5ff;line-height:1.6;
+    }
     .cell-row{display:flex;gap:9px;flex-wrap:wrap;padding:10px 0 18px;}
     .cell{
-        width:72px;height:56px;border-radius:7px;border:2px solid var(--cyan);
+        width:70px;height:54px;border-radius:7px;border:2px solid var(--cyan);
         background:rgba(34,211,238,.08);display:flex;flex-direction:column;
         align-items:center;justify-content:center;font-weight:700;color:#e0f2fe;
         position:relative;font-size:12px;
@@ -187,16 +195,23 @@
     th,td{border:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top;}
     th{background:#081022;color:var(--cyan);}
     .scene-tip{font-size:12px;color:var(--sub);line-height:1.7;}
+    .log-list{
+        max-height:150px;overflow-y:auto;background:#081022;border:1px solid var(--line);
+        border-radius:6px;padding:8px 10px;font-size:11.5px;color:var(--sub);line-height:1.6;
+    }
 </style>
 </head>
 <body>
 <div class="app">
     <div class="topbar">
         <div>
-            <h1>校园快递驿站 · 取快递科技可视化系统（全同步增强版 · C++）</h1>
-            <p>尾插/双链/环检测 · Huffman/AVL · BFS/Prim/Kruskal · 哈希桶/线性探测/ASL · 包裹排序应用 · 左右子树递归全同步</p>
+            <h1>校园快递驿站 · 取快递科技可视化系统（全面增强版 · C++）</h1>
+            <p>业务看板 · 一键全流程 · 测试用例注入 · 性能实验 · 六专题全同步 · AI 提示词闭环</p>
         </div>
-        <div class="badge">● FULL SYNC</div>
+        <div class="top-actions">
+            <button class="btn green" onclick="runFullFlow()">▶ 一键全流程演示</button>
+            <div class="badge">● FULL SYSTEM</div>
+        </div>
     </div>
     <div class="flow">
         <span>① 包裹到站</span>
@@ -206,6 +221,14 @@
         <span>⑤ 取件码定位(查找)</span>
         <span>⑥ 配送路线(图)</span>
         <span>⑦ 高峰排序(排序)</span>
+    </div>
+    <div class="dashboard">
+        <div class="dash-item"><div class="k">当前专题</div><div class="v" id="dashTopic">顺序表</div></div>
+        <div class="dash-item"><div class="k">货架已用/容量</div><div class="v" id="dashShelf">4/6</div></div>
+        <div class="dash-item"><div class="k">排队人数</div><div class="v" id="dashQueue">4</div></div>
+        <div class="dash-item"><div class="k">分类节点数</div><div class="v" id="dashTree">7</div></div>
+        <div class="dash-item"><div class="k">路线已到达</div><div class="v" id="dashGraph">0</div></div>
+        <div class="dash-item"><div class="k">步骤</div><div class="v" id="dashStep">0/0</div></div>
     </div>
     <div class="tabs">
         <button class="tab active" onclick="switchTopic('seq')">01 货架格口上架</button>
@@ -227,11 +250,16 @@
                     <div class="stage" id="stage"></div>
                     <div class="meters" id="meters"></div>
                     <div class="complex" id="complexBox">复杂度提示</div>
+                    <div class="result-box" id="resultBox" style="display:none;"></div>
                 </div>
             </div>
             <div class="card">
                 <div class="card-head">取快递业务状态</div>
                 <div class="card-body scene-tip" id="sceneTip">点击按钮演示取快递流程。</div>
+            </div>
+            <div class="card">
+                <div class="card-head">操作日志（答辩回看）</div>
+                <div class="card-body"><div class="log-list" id="logList">等待操作...</div></div>
             </div>
         </div>
         <div>
@@ -259,6 +287,12 @@
 <script>
 let currentTopic='seq', frames=[], frameIdx=0, timer=null, defaultArr=[64,34,25,12,22,11,90];
 let currentPseudo=[], currentCpp=[];
+let seqData=[1024,1025,1026,1027], seqCap=6;
+let llData=[1024,1025,1026,1027];
+let treeRoot=null;
+const gN=5, gEdges=[[0,1],[0,2],[1,3],[2,3],[3,4]];
+const gNames=['驿站','1号楼','2号楼','3号楼','4号楼'];
+const findArr=[1024,1025,1026,1027,1028,1029,1030,1031];
 
 function stopPlay(){
     if(timer){clearInterval(timer);timer=null;}
@@ -316,6 +350,7 @@ function switchTopic(t){
     else if(t==='graph'){initGraphUI();}
     else if(t==='search'){initSearchUI();}
     else{initSortUI();}
+    updateDash();
 }
 function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function renderCodeSync(pseudo,cpp,hlP=-1,hlC=-1){
@@ -343,8 +378,31 @@ function setMeters(items){
 function setSide(html){
     document.getElementById('sceneTip').innerHTML=html;
 }
+function setResult(html){
+    const box=document.getElementById('resultBox');
+    box.style.display='block';
+    box.innerHTML=html;
+}
+function clearResult(){
+    const box=document.getElementById('resultBox');
+    box.style.display='none';
+    box.innerHTML='';
+}
+function logOp(msg){
+    const box=document.getElementById('logList');
+    const time=new Date().toLocaleTimeString();
+    box.innerHTML=`[${time}] ${msg}<br>`+box.innerHTML;
+}
+function updateDash(){
+    document.getElementById('dashTopic').innerText={seq:'顺序表',linked:'链表',tree:'二叉树',graph:'图',search:'查找',sort:'排序'}[currentTopic];
+    document.getElementById('dashShelf').innerText=seqData.length+'/'+seqCap;
+    document.getElementById('dashQueue').innerText=llData.length;
+    document.getElementById('dashTree').innerText=countTree(treeRoot);
+    document.getElementById('dashStep').innerText=`${frameIdx+1}/${frames.length||0}`;
+}
+function countTree(n){ if(!n){return 0;} return 1+countTree(n.left)+countTree(n.right); }
 
-/* 完整元数据：每个按钮独立代码与注释 */
+/* ================= 代码库 ================= */
 const codeBank={
     seq:{
         insert:{
@@ -1213,7 +1271,6 @@ const codeBank={
 };
 
 /* ================= 1 顺序表 ================= */
-let seqData=[1024,1025,1026,1027], seqCap=6;
 function initSeqUI(){
     document.getElementById('secTitle').innerText='01 货架格口上架（顺序表）';
     document.getElementById('toolbar').innerHTML=`
@@ -1225,6 +1282,7 @@ function initSeqUI(){
         <button class="btn" onclick="seqOp('expand')">货架扩容</button>
         <button class="btn ext" onclick="seqOp('reverse')">盘点逆置</button>
         <button class="btn ext" onclick="seqOp('merge')">合并货区</button>
+        <button class="btn green" onclick="seqTest()">测试用例</button>
         ${playCtrl()}
     `;
     applyMeta({
@@ -1242,7 +1300,16 @@ function seqReset(){
     seqCap=6;
     frames=[{type:'seq',arr:[...seqData],cap:seqCap,hl:[],mode:'normal',desc:'操作：初始化货架',hlP:1,hlC:1}];
     frameIdx=0;
+    clearResult();
     renderCurrent();
+}
+function seqTest(){
+    stopPlay();
+    seqData=[1024,1025,1026,1027,1028,1029]; seqCap=6;
+    frames=[{type:'seq',arr:[...seqData],cap:seqCap,hl:[],mode:'normal',desc:'测试：满架状态，准备上架触发扩容',hlP:3,hlC:14}];
+    frameIdx=0; renderCurrent();
+    setResult('测试用例：满架 6/6，再上架 1030 将触发扩容并后移元素；另可测试查找 9999 返回 -1。');
+    logOp('顺序表注入满架测试用例');
 }
 function seqOp(op){
     stopPlay();
@@ -1254,6 +1321,7 @@ function seqOp(op){
         frames.push({type:'seq',arr:[...seqData],cap:seqCap,hl:[],mode:'normal',desc:'操作：准备扩容货架',hlP:3,hlC:2});
         seqCap*=2;
         frames.push({type:'seq',arr:[...seqData],cap:seqCap,hl:[],mode:'swap',desc:`操作：货架扩容至 ${seqCap}`,hlP:3,hlC:2});
+        logOp(`货架扩容至 ${seqCap}`);
     }
     if(op==='insert'){
         applyMeta({prompt:codeBank.seq.insert.prompt,rows:codeBank.seq.insert.rows,complexity:codeBank.seq.insert.complexity,tip:'货架上架：检查满架→扩容→元素后移→写入取件码→return true。',pseudo:codeBank.seq.insert.pseudo,cpp:codeBank.seq.insert.cpp});
@@ -1273,6 +1341,7 @@ function seqOp(op){
         frames.push({type:'seq',arr:[...seqData],cap:seqCap,hl:[pos],mode:'found',desc:`操作：取件码 ${val} 写入格口 ${pos}`,hlP:9,hlC:20});
         frames.push({type:'seq',arr:[...seqData],cap:seqCap,hl:[pos],mode:'found',desc:'操作：return true 返回上架成功',hlP:11,hlC:22});
         setSide(`操作完成：取件码 <b>${val}</b> 已上架格口 <b>${pos}</b>（return true），已用 ${seqData.length}/${seqCap}。`);
+        logOp(`上架 ${val} 到格口 ${pos}`);
     }
     if(op==='del'&&idx>=0&&idx<seqData.length){
         const code=seqData[idx];
@@ -1280,6 +1349,7 @@ function seqOp(op){
         seqData.splice(idx,1);
         frames.push({type:'seq',arr:[...seqData],cap:seqCap,hl:[],mode:'normal',desc:`操作：取走包裹 ${code} 完成`,hlP:9,hlC:20});
         setSide(`操作完成：已取走格口 <b>${idx}</b> 的包裹 <b>${code}</b>。`);
+        logOp(`下架格口 ${idx} 包裹 ${code}`);
     }
     if(op==='find'){
         applyMeta({prompt:codeBank.seq.find.prompt,rows:codeBank.seq.find.rows,complexity:codeBank.seq.find.complexity,tip:'按取件码顺序查找货架格口：命中 return i，未找到 return -1。',pseudo:codeBank.seq.find.pseudo,cpp:codeBank.seq.find.cpp});
@@ -1298,6 +1368,7 @@ function seqOp(op){
             frames.push({type:'seq',arr:[...seqData],cap:seqCap,hl:[],mode:'normal',desc:'操作：未找到，return -1',hlP:7,hlC:7});
             setSide(`操作结果：未找到取件码 ${val}（return -1）。`);
         }
+        logOp(`按码查找 ${val}`);
     }
     if(op==='reverse'){
         frames.push({type:'seq',arr:[...seqData],cap:seqCap,hl:[],mode:'normal',desc:'操作：开始货架逆置盘点',hlP:14,hlC:3});
@@ -1311,6 +1382,7 @@ function seqOp(op){
         }
         frames.push({type:'seq',arr:[...seqData],cap:seqCap,hl:seqData.map((_,i)=>i),mode:'found',desc:'操作：货架盘点逆置完成',hlP:17,hlC:3});
         setSide('操作完成：整排货架逆置盘点完成。');
+        logOp('货架逆置盘点');
     }
     if(op==='merge'){
         const a=[1024,1026,1028], b=[1025,1027,1029], res=[];
@@ -1324,9 +1396,12 @@ function seqOp(op){
         while(j<b.length){res.push(b[j++]);}
         frames.push({type:'seq',arr:[...res],cap:8,hl:res.map((_,k)=>k),mode:'found',desc:'操作：合并货区完成',hlP:1,hlC:1});
         setSide(`操作完成：合并结果 ${res.join(', ')}`);
+        setResult('两个有序货区合并结果：'+res.join(', '));
+        logOp('合并两个货区');
     }
     frameIdx=0;
     renderCurrent();
+    updateDash();
     togglePlay();
 }
 function renderSeqFrame(f){
@@ -1345,7 +1420,6 @@ function renderSeqFrame(f){
 }
 
 /* ================= 2 链表 ================= */
-let llData=[1024,1025,1026,1027];
 function initLinkedUI(){
     document.getElementById('secTitle').innerText='02 取件排队叫号（链表）';
     document.getElementById('toolbar').innerHTML=`
@@ -1356,6 +1430,7 @@ function initLinkedUI(){
         <button class="btn dark" onclick="llOp('find')">查排队位置</button>
         <button class="btn" onclick="llOp('rev')">队列反转</button>
         <button class="btn ext" onclick="llOp('cycle')">异常环检测</button>
+        <button class="btn green" onclick="llTest()">测试用例</button>
         ${playCtrl()}
     `;
     applyMeta({
@@ -1372,7 +1447,16 @@ function llReset(){
     llData=[1024,1025,1026,1027];
     frames=[{type:'ll',arr:[...llData],hl:[],mode:'normal',desc:'操作：初始化取件队列',hlP:1,hlC:1}];
     frameIdx=0;
+    clearResult();
     renderCurrent();
+}
+function llTest(){
+    stopPlay();
+    llData=[1024,1025,1026,1027];
+    frames=[{type:'ll',arr:[...llData],hl:[],mode:'normal',desc:'测试：队列正常，可测尾插 1028、删除不存在 9999 return false、环检测',hlP:1,hlC:1}];
+    frameIdx=0; renderCurrent();
+    setResult('测试用例：空队列尾插、删除不存在取件码、Floyd 环检测有环/无环。');
+    logOp('链表注入测试用例');
 }
 function llOp(op){
     stopPlay();
@@ -1385,6 +1469,7 @@ function llOp(op){
         frames.push({type:'ll',arr:[...llData],hl:[0],mode:'compare',desc:'操作：node->next=head->next',hlP:4,hlC:4});
         frames.push({type:'ll',arr:[...llData],hl:[0],mode:'found',desc:'操作：head->next=node 头插完成',hlP:5,hlC:5});
         setSide(`操作完成：加急包裹 <b>${val}</b> 已插到队首。`);
+        logOp(`加急头插 ${val}`);
     }
     if(op==='tail'){
         applyMeta({prompt:codeBank.linked.insertTail.prompt,rows:codeBank.linked.insertTail.rows,complexity:codeBank.linked.insertTail.complexity,tip:'普通尾插：从队首遍历到尾节点，尾节点 next 指向新节点。',pseudo:codeBank.linked.insertTail.pseudo,cpp:codeBank.linked.insertTail.cpp});
@@ -1395,6 +1480,7 @@ function llOp(op){
         llData.push(val);
         frames.push({type:'ll',arr:[...llData],hl:[llData.length-1],mode:'found',desc:`操作：tail->next=node 尾插 ${val} 完成`,hlP:12,hlC:13});
         setSide(`操作完成：普通包裹 <b>${val}</b> 已尾插到队尾，当前 ${llData.length} 人。`);
+        logOp(`普通尾插 ${val}`);
     }
     if(op==='del'){
         applyMeta({prompt:codeBank.linked.remove.prompt,rows:codeBank.linked.remove.rows,complexity:codeBank.linked.remove.complexity,tip:'取走删除：查找到前驱→断链重连→delete→return true/false。',pseudo:codeBank.linked.remove.pseudo,cpp:codeBank.linked.remove.cpp});
@@ -1410,6 +1496,7 @@ function llOp(op){
             frames.push({type:'ll',arr:[...llData],hl:[],mode:'normal',desc:'操作：return false 未找到',hlP:6,hlC:7});
             setSide(`操作结果：队列中未找到取件码 ${val}（return false）。`);
         }
+        logOp(`删除取件码 ${val}`);
     }
     if(op==='find'){
         applyMeta({prompt:codeBank.linked.remove.prompt,rows:codeBank.linked.remove.rows,complexity:codeBank.linked.remove.complexity,tip:'按取件码查找队列位置。',pseudo:codeBank.linked.remove.pseudo,cpp:codeBank.linked.remove.cpp});
@@ -1429,15 +1516,18 @@ function llOp(op){
         llData.reverse();
         frames.push({type:'ll',arr:[...llData],hl:llData.map((_,i)=>i),mode:'found',desc:'操作：head->next=prev 反转完成',hlP:11,hlC:11});
         setSide('操作完成：取件队列已整体反转。');
+        logOp('队列反转');
     }
     if(op==='cycle'){
         applyMeta({prompt:codeBank.linked.cycle.prompt,rows:codeBank.linked.cycle.rows,complexity:codeBank.linked.cycle.complexity,tip:'Floyd 环检测：慢 1 步快 2 步，相遇说明异常循环。',pseudo:codeBank.linked.cycle.pseudo,cpp:codeBank.linked.cycle.cpp});
         frames.push({type:'ll',arr:[...llData],hl:[0,0],mode:'normal',desc:'操作：slow=fast=head 开始环检测',hlP:3,hlC:3});
         frames.push({type:'ll',arr:[...llData],hl:[2,2],mode:'found',desc:'操作：slow==fast 相遇 → return true 检测到环',hlP:8,hlC:8});
         setSide('操作完成：Floyd 环检测发现队列循环异常（return true）。');
+        logOp('环检测');
     }
     frameIdx=0;
     renderCurrent();
+    updateDash();
     togglePlay();
 }
 function renderLLFrame(f){
@@ -1456,7 +1546,6 @@ function renderLLFrame(f){
 }
 
 /* ================= 3 二叉树 ================= */
-let treeRoot=null;
 function initTreeUI(){
     document.getElementById('secTitle').innerText='03 区域分类编码（二叉树）';
     document.getElementById('toolbar').innerHTML=`
@@ -1490,6 +1579,7 @@ function buildTree(){
     treeRoot=makeTree(arr);
     frames=[{type:'tree',root:treeRoot,vis:[],cur:null,desc:'操作：按楼栋/货区建分类树完成',hlP:1,hlC:1}];
     frameIdx=0;
+    clearResult();
     renderCurrent();
     setSide('操作说明：节点 A/B/C 表示楼栋/货区，先序会先访问当前分区，再递归左分区，再递归右分区。');
 }
@@ -1535,7 +1625,9 @@ function traTree(type){
     });
     frameIdx=0;
     renderCurrent();
+    updateDash();
     togglePlay();
+    logOp(`二叉树 ${type} 遍历`);
 }
 function treeDepth(){
     stopPlay();
@@ -1556,6 +1648,8 @@ function treeDepth(){
     frameIdx=0;
     renderCurrent();
     setSide(`操作完成：分类树深度 <b>${depth}</b>。`);
+    setResult('树深度计算结果：'+depth);
+    logOp('求树深度='+depth);
 }
 function treeExt(t){
     stopPlay();
@@ -1578,6 +1672,8 @@ function treeExt(t){
         }
         frames.push({type:'tree',root:makeTree(['45','25','20','12','13','9','16']),vis:[],cur:null,desc:'操作：Huffman 树完成，高频分区用短码',hlP:11,hlC:11});
         setSide('操作完成：Huffman 按权值合并最小节点，生成取件码前缀编码。');
+        setResult('Huffman 合并过程完成，高频分区用短前缀码。');
+        logOp('Huffman压缩');
     } else {
         applyMeta({
             prompt:codeBank.tree.avl.prompt,
@@ -1594,9 +1690,11 @@ function treeExt(t){
             {type:'tree',root:root,vis:[0,1],cur:0,desc:'操作：y->left=x->right; x->right=y 右旋完成 return x',hlP:5,hlC:5}
         ];
         setSide('操作完成：AVL 右旋恢复平衡，查件 O(log n)。');
+        logOp('AVL右旋');
     }
     frameIdx=0;
     renderCurrent();
+    updateDash();
     togglePlay();
 }
 function renderTreeFrame(f){
@@ -1622,8 +1720,6 @@ function renderTreeFrame(f){
 }
 
 /* ================= 4 图 ================= */
-const gN=5, gEdges=[[0,1],[0,2],[1,3],[2,3],[3,4]];
-const gNames=['驿站','1号楼','2号楼','3号楼','4号楼'];
 function initGraphUI(){
     document.getElementById('secTitle').innerText='04 驿站配送路线规划（图）';
     document.getElementById('toolbar').innerHTML=`
@@ -1652,6 +1748,7 @@ function getAdj(){
 function graphReset(){
     frames=[{type:'graph',vis:[],cur:null,q:[],desc:'操作：初始化校园配送路线图（0=驿站）',hlP:1,hlC:1}];
     frameIdx=0;
+    clearResult();
     renderCurrent();
 }
 function runGraph(type){
@@ -1673,6 +1770,7 @@ function runGraph(type){
         };
         dfs(0);
         setSide(`操作完成：DFS 巡航访问 ${gN} 个站点。`);
+        logOp('DFS巡航');
     } else if(type==='bfs'){
         applyMeta({prompt:codeBank.graph.bfs.prompt,rows:codeBank.graph.bfs.rows,complexity:codeBank.graph.bfs.complexity,tip:'BFS 从驿站按层派送，队列保证离驿站近的先送到。',pseudo:codeBank.graph.bfs.pseudo,cpp:codeBank.graph.bfs.cpp});
         const vis=new Set([0]), q=[0];
@@ -1690,6 +1788,7 @@ function runGraph(type){
             }
         }
         setSide('操作完成：BFS 逐层派送结束。');
+        logOp('BFS派送');
     } else if(type==='dijkstra'){
         applyMeta({prompt:codeBank.graph.dijkstra.prompt,rows:codeBank.graph.dijkstra.rows,complexity:codeBank.graph.dijkstra.complexity,tip:'Dijkstra 每次选未访问最小 dist 顶点并松弛邻边。',pseudo:codeBank.graph.dijkstra.pseudo,cpp:codeBank.graph.dijkstra.cpp});
         const dist=Array(gN).fill(Infinity), vis=new Set();
@@ -1710,6 +1809,8 @@ function runGraph(type){
             }
         }
         setSide(`操作完成：Dijkstra 最短配送距离 ${dist.map((d,i)=>gNames[i]+':'+d).join(' ｜ ')}`);
+        setResult('最短配送结果：'+dist.map((d,i)=>gNames[i]+':'+d).join(' ｜ '));
+        logOp('Dijkstra最短配送');
     } else if(type==='prim'){
         applyMeta({prompt:codeBank.graph.prim.prompt,rows:codeBank.graph.prim.rows,complexity:codeBank.graph.prim.complexity,tip:'Prim 从驿站集合出发，每次选连接集合内外最小边扩展。',pseudo:codeBank.graph.prim.pseudo,cpp:codeBank.graph.prim.cpp});
         const inSet=new Set([0]);
@@ -1727,6 +1828,7 @@ function runGraph(type){
             }
         }
         setSide(`操作完成：Prim 最小成本布线共 ${gN-1} 条边。`);
+        logOp('Prim布线');
     } else {
         applyMeta({prompt:codeBank.graph.kruskal.prompt,rows:codeBank.graph.kruskal.rows,complexity:codeBank.graph.kruskal.complexity,tip:'Kruskal 边按成本排序，并查集防环选边。',pseudo:codeBank.graph.kruskal.pseudo,cpp:codeBank.graph.kruskal.cpp});
         const edges=gEdges.slice().sort(()=>Math.random()-.5);
@@ -1739,9 +1841,11 @@ function runGraph(type){
             }
         });
         setSide(`操作完成：Kruskal 最小成本布线共 ${gN-1} 条边。`);
+        logOp('Kruskal布线');
     }
     frameIdx=0;
     renderCurrent();
+    updateDash();
     togglePlay();
 }
 function renderGraphFrame(f){
@@ -1764,7 +1868,6 @@ function renderGraphFrame(f){
 }
 
 /* ================= 5 查找 ================= */
-const findArr=[1024,1025,1026,1027,1028,1029,1030,1031];
 function initSearchUI(){
     document.getElementById('secTitle').innerText='05 取件码定位（查找）';
     document.getElementById('toolbar').innerHTML=`
@@ -1789,6 +1892,7 @@ function initSearchUI(){
 function searchReset(){
     frames=[{type:'find',arr:findArr,hl:[],range:[0,findArr.length-1],mode:'normal',desc:'操作：取件码有序表就绪',hlP:1,hlC:1}];
     frameIdx=0;
+    clearResult();
     renderCurrent();
 }
 function doFind(mode){
@@ -1812,6 +1916,7 @@ function doFind(mode){
             frames.push({type:'find',arr:findArr,hl:[],range:[0,findArr.length-1],mode:'normal',desc:'操作：未找到，return -1',hlP:6,hlC:6});
             setSide(`操作结果：未找到取件码 <b>${target}</b>（return -1）。`);
         }
+        logOp('顺序查找 '+target);
     } else if(mode==='bin'){
         applyMeta({prompt:codeBank.search.bin.prompt,rows:codeBank.search.bin.rows,complexity:codeBank.search.bin.complexity,tip:'二分查找取件码：初始化 low/high，取 mid 比较并收缩区间，未找到 return -1。',pseudo:codeBank.search.bin.pseudo,cpp:codeBank.search.bin.cpp});
         let low=0, high=findArr.length-1;
@@ -1837,6 +1942,7 @@ function doFind(mode){
             frames.push({type:'find',arr:findArr,hl:[],range:[low,high],mode:'normal',desc:'操作：区间为空，return -1',hlP:11,hlC:11});
             setSide(`操作结果：二分查找未找到取件码 <b>${target}</b>（return -1）。`);
         }
+        logOp('二分查找 '+target);
     } else if(mode==='hash'){
         applyMeta({prompt:codeBank.search.hash.prompt,rows:codeBank.search.hash.rows,complexity:codeBank.search.hash.complexity,tip:'哈希桶查找：target%7 定位桶，桶内拉链比对。',pseudo:codeBank.search.hash.pseudo,cpp:codeBank.search.hash.cpp});
         const buckets=Array.from({length:7},()=>[]);
@@ -1846,6 +1952,7 @@ function doFind(mode){
         frames.push({type:'hash',buckets:buckets,target:target,bIdx:b,desc:`操作：定位到哈希桶 ${b}`,mode:'compare',hlP:4,hlC:4});
         frames.push({type:'hash',buckets:buckets,target:target,bIdx:b,desc:buckets[b].includes(target)?`操作：桶内找到取件码 ${target}，return true`:`操作：桶内未找到，return false`,mode:'found',hlP:5,hlC:5});
         setSide(`操作完成：哈希桶查找取件码 <b>${target}</b> 在桶 <b>${b}</b>。`);
+        logOp('哈希桶查找 '+target);
     } else if(mode==='linear'){
         applyMeta({prompt:codeBank.search.linear.prompt,rows:codeBank.search.linear.rows,complexity:codeBank.search.linear.complexity,tip:'开放定址线性探测：h=key%M，冲突后 h=(h+1)%M。',pseudo:codeBank.search.linear.pseudo,cpp:codeBank.search.linear.cpp});
         const M=7, table=Array(M).fill(null);
@@ -1862,6 +1969,8 @@ function doFind(mode){
             {type:'find',arr:table.map(v=>v===null?'空':v),hl:[pos],range:[0,M-1],mode:'found',desc:table[pos]===target?`操作：命中 return ${pos}`:'操作：未找到 return -1',hlP:8,hlC:8}
         ];
         setSide(`操作完成：线性探测最终位置 ${pos}，探测 ${probes} 次。`);
+        setResult(`线性探测：共探测 ${probes} 次。`);
+        logOp('线性探测 '+target);
     } else {
         applyMeta({prompt:codeBank.search.asl.prompt,rows:codeBank.search.asl.rows,complexity:codeBank.search.asl.complexity,tip:'ASL 平均查找长度：统计各桶链长，sum += c*(c+1)/2，ASL=sum/n。',pseudo:codeBank.search.asl.pseudo,cpp:codeBank.search.asl.cpp});
         const buckets=Array.from({length:7},()=>[]);
@@ -1875,6 +1984,8 @@ function doFind(mode){
             {type:'hash',buckets:buckets,target:target,bIdx:-1,desc:`操作：ASL = ${total}/${findArr.length} = ${asl}`,mode:'found',hlP:9,hlC:9}
         ];
         setSide(`操作完成：ASL 平均查找长度 = ${total}/${findArr.length} = <b>${asl}</b>。`);
+        setResult(`ASL 计算结果：${total}/${findArr.length} = ${asl}`);
+        logOp('ASL计算 '+asl);
     }
     frameIdx=0;
     renderCurrent();
@@ -1921,11 +2032,13 @@ function initSortUI(){
         <button class="btn" onclick="applySortInput()">应用</button>
         <button class="btn dark" onclick="randomSortArr()">随机包裹量</button>
         <button class="btn ext" onclick="sortStable()">稳定性对比</button>
+        <button class="btn green" onclick="sortPerf()">性能实验</button>
         ${playCtrl()}
     `;
     setSortMeta();
     generateSortFrames();
     frameIdx=0;
+    clearResult();
     renderCurrent();
 }
 function applySortInput(){
@@ -1948,6 +2061,17 @@ function sortStable(){
     frameIdx=0;
     renderCurrent();
     setSide('操作说明：冒泡/插入/归并稳定；快排/堆排不稳定。同批次相等包裹不稳定会打乱先后顺序。');
+    logOp('稳定性对比');
+}
+function sortPerf(){
+    stopPlay();
+    const a=[...defaultArr];
+    const cmpBubble=arr=>{let c=0; for(let i=0;i<arr.length-1;i++) for(let j=0;j<arr.length-1-i;j++){c++; if(arr[j]>arr[j+1])[arr[j],arr[j+1]]=[arr[j+1],arr[j]];} return c;};
+    const cmpInsert=arr=>{let c=0; for(let i=1;i<arr.length;i++){let k=arr[i],j=i-1; while(j>=0&&arr[j]>k){c++;arr[j+1]=arr[j];j--;} arr[j+1]=k;} return c;};
+    const cmpQuick=arr=>{let c=0; const q=(l,r)=>{if(l>=r)return; const p=arr[l]; let i=l,j=r; while(i<j){while(i<j&&arr[j]>=p){c++;j--;} if(i<j){arr[i]=arr[j];} while(i<j&&arr[i]<=p){c++;i++;} if(i<j){arr[j]=arr[i];}} arr[i]=p; q(l,i-1); q(i+1,r);}; q(0,arr.length-1); return c;};
+    const b=cmpBubble([...a]), i=cmpInsert([...a]), q=cmpQuick([...a]);
+    setResult(`性能实验（n=${a.length} 包裹量）：冒泡比较 ${b} 次，插入比较 ${i} 次，快排比较 ${q} 次。`);
+    logOp('排序性能实验');
 }
 function setSortMeta(){
     const algo=document.getElementById('sortAlgo')?document.getElementById('sortAlgo').value:'bubble';
@@ -2098,6 +2222,18 @@ function renderCurrent(){
     else if(f.type==='tree'){renderTreeFrame(f);}
     else if(f.type==='graph'){renderGraphFrame(f);}
     else if(f.type==='find'||f.type==='hash'){renderFindFrame(f);}
+    updateDash();
+}
+function runFullFlow(){
+    stopPlay();
+    logOp('一键全流程演示开始');
+    switchTopic('seq');
+    setTimeout(()=>{seqOp('insert');},300);
+    setTimeout(()=>{switchTopic('linked'); llOp('tail');},2200);
+    setTimeout(()=>{switchTopic('tree'); traTree('pre');},4200);
+    setTimeout(()=>{switchTopic('search'); doFind('bin');},6500);
+    setTimeout(()=>{switchTopic('graph'); runGraph('dijkstra');},9000);
+    setTimeout(()=>{switchTopic('sort'); generateSortFrames(); frameIdx=0; renderCurrent(); togglePlay();},12000);
 }
 window.onload=()=>switchTopic('seq');
 </script>
